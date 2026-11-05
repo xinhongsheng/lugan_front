@@ -31,6 +31,10 @@ const form = reactive<API.ProductAddRequest>({
   price: 68,
   stock: 20,
   priceMode: 'pack',
+  grade: '',
+  fruitDiameter: '',
+  netWeight: '',
+  detailText: '',
   imageUrls: [],
 })
 
@@ -252,10 +256,26 @@ onMounted(refresh)
               <span>产地</span>
               <input v-model.trim="form.origin" maxlength="64" />
             </label>
+            <label class="desk-field">
+              <span>果径</span>
+              <input v-model.trim="form.fruitDiameter" maxlength="32" placeholder="如 65mm 以上" />
+            </label>
+            <label class="desk-field">
+              <span>净重</span>
+              <input v-model.trim="form.netWeight" maxlength="32" placeholder="如 5斤" />
+            </label>
+            <label class="desk-field">
+              <span>等级</span>
+              <input v-model.trim="form.grade" maxlength="32" placeholder="如 特级" />
+            </label>
             <label class="desk-field desk-span-2">
               <span>实拍图</span>
               <input type="file" accept="image/*" @change="onPickCover" />
               <img v-if="form.imageUrls?.length" class="cover-thumb" :src="fileUrl(form.imageUrls[0])" alt="实拍图" />
+            </label>
+            <label class="desk-field desk-span-2">
+              <span>详情</span>
+              <textarea v-model.trim="form.detailText" maxlength="1000" rows="3" placeholder="产地、口感、采摘等买家关心的事" />
             </label>
             <div class="desk-span-2 desk-actions">
               <button type="submit" class="desk-btn primary" :disabled="saving">{{ saving ? '保存中…' : '保存草稿' }}</button>
@@ -299,6 +319,7 @@ onMounted(refresh)
             <table class="desk-table">
               <thead>
                 <tr>
+                  <th>封面</th>
                   <th>商品</th>
                   <th>产地</th>
                   <th class="num">售价</th>
@@ -311,12 +332,19 @@ onMounted(refresh)
               </thead>
               <tbody>
                 <tr v-if="rows.length === 0">
-                  <td class="desk-empty" colspan="8">{{ loading ? '加载中…' : '没有符合条件的商品。' }}</td>
+                  <td class="desk-empty" colspan="9">{{ loading ? '加载中…' : '没有符合条件的商品。' }}</td>
                 </tr>
                 <tr v-for="row in rows" :key="row.id">
+                  <td class="desk-thumb">
+                    <img v-if="row.coverUrl" :src="fileUrl(row.coverUrl)" :alt="row.name || '商品图'" />
+                    <span v-else class="desk-hint">无图</span>
+                  </td>
                   <td class="desk-name">
                     <b>{{ row.name || '—' }}</b>
-                    <span>{{ row.spec || '未填规格' }} · {{ row.fruitDiameter || '果径待填' }}</span>
+                    <span>
+                      {{ row.spec || '未填规格' }} · {{ row.fruitDiameter || '果径待填' }} ·
+                      {{ row.netWeight || '净重待填' }} · {{ row.grade || '未定级' }}
+                    </span>
                   </td>
                   <td>{{ row.origin || '—' }}</td>
                   <td class="num">{{ yuan(row.price) }}</td>
@@ -353,6 +381,15 @@ onMounted(refresh)
   width: 160px;
   height: 96px;
   margin-top: 8px;
+  border: 1px solid var(--desk-line);
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.desk-thumb img {
+  display: block;
+  width: 56px;
+  height: 40px;
   border: 1px solid var(--desk-line);
   border-radius: 2px;
   object-fit: cover;

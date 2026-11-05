@@ -16,6 +16,7 @@ const rows = ref<Row[]>([])
 const parentRows = ref<Row[]>([])
 const categoryRows = ref<Row[]>([])
 const specRows = ref<Row[]>([])
+const shopNames = ref<Record<string, string>>({})
 const loading = ref(false)
 const total = ref(0)
 const current = ref(1)
@@ -32,7 +33,24 @@ const categoryForm = reactive({
   sort: 0,
   publishStatus: 1,
 })
-const auditForm = reactive({ id: '', name: '', coverUrl: '', auditStatus: 'passed', auditNote: '' })
+const auditForm = reactive({
+  id: '',
+  name: '',
+  coverUrl: '',
+  auditStatus: 'passed',
+  auditNote: '',
+})
+/** 审核弹窗展示的商品快照，只读。 */
+const auditDetail = reactive({
+  origin: '',
+  spec: '',
+  fruitDiameter: '',
+  netWeight: '',
+  grade: '',
+  price: '' as string,
+  detailText: '',
+  shopName: '',
+})
 const productForm = reactive({
   categoryId: '',
   name: '',
@@ -95,9 +113,11 @@ const columns = computed<TableColumnType[]>(() => {
       { title: '封面', dataIndex: 'coverUrl', key: 'coverUrl', width: 72 },
       { title: '品名', dataIndex: 'name', key: 'name', width: 160, ellipsis: true },
       { title: '产地', dataIndex: 'origin', key: 'origin', width: 120 },
+      { title: '店铺', dataIndex: 'merchantId', key: 'merchantId', width: 130 },
       { title: '规格', dataIndex: 'spec', key: 'spec', width: 100 },
       { title: '果径', dataIndex: 'fruitDiameter', key: 'fruitDiameter', width: 110 },
       { title: '净重', dataIndex: 'netWeight', key: 'netWeight', width: 100 },
+      { title: '等级', dataIndex: 'grade', key: 'grade', width: 90 },
       { title: '售价', dataIndex: 'price', key: 'price', width: 90 },
       { title: '审核', dataIndex: 'auditStatus', key: 'auditStatus', width: 100 },
       { title: '上架', dataIndex: 'shelfStatus', key: 'shelfStatus', width: 80 },
@@ -184,6 +204,26 @@ async function loadSpecs(specType: 'diameter' | 'weight') {
     specType,
   })
   specRows.value = response.data.code === 0 ? response.data.data?.list ?? [] : []
+}
+
+/** 商家商品显示店铺名，平台自营商品显示「平台」。 */
+function shopNameOf(merchantId: unknown) {
+  if (!merchantId) {
+    return '平台'
+  }
+  return shopNames.value[String(merchantId)] || '—'
+}
+
+async function loadShopNames() {
+  const response = await adminPage<Row>('/merchant/list/page/vo', { current: 1, pageSize: 200 })
+  if (response.data.code !== 0) {
+    return
+  }
+  const map: Record<string, string> = {}
+  for (const row of response.data.data?.list ?? []) {
+    map[text(row, 'id')] = text(row, 'shopName')
+  }
+  shopNames.value = map
 }
 
 function onSpecKind() {
@@ -354,6 +394,16 @@ function openEdit(row: Row) {
       auditStatus: text(row, 'auditStatus') === 'rejected' ? 'rejected' : 'passed',
       auditNote: text(row, 'auditNote'),
     })
+    Object.assign(auditDetail, {
+      origin: text(row, 'origin'),
+      spec: text(row, 'spec'),
+      fruitDiameter: text(row, 'fruitDiameter'),
+      netWeight: text(row, 'netWeight'),
+      grade: text(row, 'grade'),
+      price: text(row, 'price'),
+      detailText: text(row, 'detailText'),
+      shopName: shopNameOf(row.merchantId),
+    })
   } else {
     Object.assign(specForm, {
       id: text(row, 'id'),
@@ -455,6 +505,7 @@ async function removeRow(row: Row) {
 
 onMounted(async () => {
   await loadParents()
+  await loadShopNames()
   await load()
 })
 </script>
@@ -531,6 +582,9 @@ onMounted(async () => {
           </template>
           <template v-else-if="column.key === 'parentName'">
             {{ text(record, 'parentName') || '一级分类' }}
+          </template>
+          <template v-else-if="column.key === 'merchantId'">
+            {{ shopNameOf(record.merchantId) }}
           </template>
           <template v-else-if="column.key === 'publishStatus'">
             <a-tag :color="String(record.publishStatus) === '1' ? 'green' : 'default'">
@@ -657,6 +711,16 @@ onMounted(async () => {
       </a-form>
       <a-form v-else-if="tab === 'productAudit'" layout="vertical">
         <a-form-item label="商品">{{ auditForm.name }}</a-form-item>
+        <a-descriptions bordered size="small" :column="2" class="audit-detail">
+          <a-descriptions-item label="来源店铺">{{ auditDetail.shopName }}</a-descriptions-item>
+          <a-descriptions-item label="产地">{{ auditDetail.origin || '未填' }}</a-descriptions-item>
+          <a-descriptions-item label="规格">{{ auditDetail.spec || '未填' }}</a-descriptions-item>
+          <a-descriptions-item label="果径">{{ auditDetail.fruitDiameter || '未填' }}</a-descriptions-item>
+          <a-descriptions-item label="净重">{{ auditDetail.netWeight || '未填' }}</a-descriptions-item>
+          <a-descriptions-item label="等级">{{ auditDetail.grade || '未定级' }}</a-descriptions-item>
+          <a-descriptions-item label="售价">{{ auditDetail.price ? `¥${auditDetail.price}` : '未填' }}</a-descriptions-item>
+          <a-descriptions-item label="详情" :span="2">{{ auditDetail.detailText || '未填' }}</a-descriptions-item>
+        </a-descriptions>
         <a-form-item label="商品图片">
           <a-upload :show-upload-list="false" :before-upload="() => false" accept="image/*" @change="onProductCover">
             <a-button>上传图片</a-button>
@@ -728,5 +792,9 @@ onMounted(async () => {
   display: grid;
   gap: 8px;
   margin-top: 8px;
+}
+
+.audit-detail {
+  margin-bottom: 16px;
 }
 </style>
