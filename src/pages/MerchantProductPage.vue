@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
-import { addProduct, listMyProduct, shelfProduct, submitProduct, uploadCover } from '@/api/productController'
+import { addMyProduct, listMyProduct, shelfProduct, submitProduct, uploadCover } from '@/api/productController'
 import { listMySkus } from '@/api/productSkuController'
 import { listMyBatch } from '@/api/traceBatchController'
 import { getHomeVo } from '@/api/homeController'
@@ -172,7 +172,7 @@ async function createProduct() {
   }
   saving.value = true
   try {
-    const response = await addProduct(form)
+    const response = await addMyProduct(form)
     if (response.data.code !== 0) {
       message.error(response.data.message || '新建失败')
       return

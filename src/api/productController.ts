@@ -71,6 +71,18 @@ export async function listProductVoByPage(
   })
 }
 
+/** 此处后端没有提供注释 POST /product/my/add */
+export async function addMyProduct(body: API.ProductAddRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponseLong>('/product/my/add', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /product/my/list/page/vo */
 export async function listMyProduct(body: API.AdminQueryRequest, options?: { [key: string]: any }) {
   return request<API.BaseResponsePageResultProduct>('/product/my/list/page/vo', {

@@ -14,6 +14,18 @@ export async function addBatch(body: API.TraceBatchAddRequest, options?: { [key:
   })
 }
 
+/** 此处后端没有提供注释 POST /traceBatch/audit */
+export async function auditBatch(body: API.TraceBatch, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/traceBatch/audit', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /traceBatch/list/page/vo */
 export async function listBatchByPage(body: API.PageRequest, options?: { [key: string]: any }) {
   return request<API.BaseResponsePageResultTraceBatch>('/traceBatch/list/page/vo', {
