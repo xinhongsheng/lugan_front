@@ -77,6 +77,24 @@ function go(path: string) {
   }
 }
 
+/**
+ * 返回上一层。站内有商家页历史就回退，直接打开本页则回商家后台首屏。
+ */
+function goBack() {
+  navOpen.value = false
+  const fromMerchant = window.history.state?.back
+  if (typeof fromMerchant === 'string' && fromMerchant.startsWith('/merchant')) {
+    router.back()
+    return
+  }
+  router.push('/merchant/apply')
+}
+
+function goMall() {
+  navOpen.value = false
+  router.push('/')
+}
+
 async function loadShop() {
   try {
     const response = await getMyMerchant({ skipAuthRedirect: true })
@@ -150,17 +168,22 @@ watch(
           <span>{{ areaText ? `${areaText} 农户` : '店铺主' }}</span>
         </div>
       </div>
+      <button type="button" class="desk-item desk-shop-link" @click="goMall">返回商城首页</button>
     </aside>
     <div class="desk-main">
       <header class="desk-top">
-        <button type="button" class="desk-btn desk-menu-btn" @click="navOpen = !navOpen">菜单</button>
-        <div class="desk-crumb">
-          <span>{{ shopName || '商家后台' }}</span>
-          <span>/</span>
-          <span>{{ groupTitle }}</span>
-          <span>/</span>
-          <b>{{ pageTitle }}</b>
+        <div class="desk-top-left">
+          <button type="button" class="desk-btn desk-menu-btn" @click="navOpen = !navOpen">菜单</button>
+          <button type="button" class="desk-btn desk-back-btn" @click="goBack">返回</button>
+          <div class="desk-crumb">
+            <span>{{ shopName || '商家后台' }}</span>
+            <span>/</span>
+            <span>{{ groupTitle }}</span>
+            <span>/</span>
+            <b>{{ pageTitle }}</b>
+          </div>
         </div>
+        <button type="button" class="desk-btn desk-exit-btn" @click="goMall">返回商城</button>
       </header>
       <main class="desk-canvas">
         <router-view />
