@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
-import { addMerchant, getMyMerchant, updateMerchant } from '@/api/merchantController'
+import { addMerchant, getMyMerchant, updateProfile } from '@/api/merchantController'
 import { uploadCover } from '@/api/productController'
 import { AUDIT_STATUS_MAP } from '@/constants/product'
 import { fileUrl } from '@/utils/fileUrl'
@@ -33,18 +33,29 @@ const AREAS = [
 ]
 
 const statusText = computed(() => (shop.value?.auditStatus ? AUDIT_STATUS_MAP[shop.value.auditStatus as keyof typeof AUDIT_STATUS_MAP] : ''))
-const editable = computed(() => !shop.value?.auditStatus || shop.value.auditStatus === 'rejected')
+const pending = computed(() => shop.value?.auditStatus === 'pending')
+const editable = computed(() => !pending.value)
+const approved = computed(() => shop.value?.auditStatus === 'passed')
+const submitText = computed(() => {
+  if (!shop.value?.auditStatus) {
+    return '提交审核'
+  }
+  if (shop.value.auditStatus === 'rejected') {
+    return '重新提交审核'
+  }
+  return approved.value ? '保存变更' : '提交审核'
+})
 const finding = computed(() => {
   if (!shop.value?.auditStatus) {
     return '还没有提交入驻，补齐资料后才能上架商品。'
   }
   if (shop.value.auditStatus === 'passed') {
-    return `${areaName(shop.value.originAreaCode)}授权已通过，可核对主体信息。`
+    return `${areaName(shop.value.originAreaCode)}授权已通过。改电话、姓名或地址直接生效；改执照、产地证明或授权产区会回到待审核。`
   }
   if (shop.value.auditStatus === 'rejected') {
     return `审核驳回：${shop.value.auditNote || '请按驳回说明补正后重新提交'}。`
   }
-  return '资料已提交，平台正在审核。'
+  return '资料已提交，平台正在审核，审核期间不能修改。'
 })
 
 function areaName(code?: string) {
@@ -107,17 +118,17 @@ async function onPick(kind: 'license' | 'proof', event: Event) {
 
 async function submit() {
   if (!editable.value) {
-    message.warning('待审或已通过的资料不能修改')
+    message.warning('待审中不能修改资料')
     return
   }
   saving.value = true
   try {
-    const response = shop.value?.auditStatus ? await updateMerchant(form) : await addMerchant(form)
+    const response = shop.value?.auditStatus ? await updateProfile(form) : await addMerchant(form)
     if (response.data.code !== 0) {
       message.error(response.data.message || '提交失败')
       return
     }
-    message.success('已提交审核')
+    message.success(approved.value ? '资料已保存，资质类改动需等平台复审' : '已提交审核')
     await load()
   } finally {
     saving.value = false
@@ -152,7 +163,7 @@ onMounted(load)
                 <input v-model.trim="form.shopName" :disabled="!editable" maxlength="64" />
               </label>
               <label class="desk-field">
-                <span>授权产区</span>
+                <span>授权产区<em v-if="approved" class="reaudit">改后复审</em></span>
                 <select v-model="form.originAreaCode" :disabled="!editable">
                   <option v-for="item in AREAS" :key="item.value" :value="item.value">{{ item.label }}</option>
                 </select>
@@ -162,28 +173,28 @@ onMounted(load)
                 <input v-model.trim="form.address" :disabled="!editable" maxlength="200" />
               </label>
               <label class="desk-field">
-                <span>统一社会信用代码</span>
+                <span>统一社会信用代码<em v-if="approved" class="reaudit">改后复审</em></span>
                 <input v-model.trim="form.licenseNo" :disabled="!editable" maxlength="64" />
               </label>
               <label class="desk-field">
-                <span>产地证明说明</span>
+                <span>产地证明说明<em v-if="approved" class="reaudit">改后复审</em></span>
                 <input v-model.trim="form.originProof" :disabled="!editable" maxlength="200" />
               </label>
               <div class="desk-span-2 doc-uploads">
                 <label class="desk-field">
-                  <span>营业执照照片</span>
+                  <span>营业执照照片<em v-if="approved" class="reaudit">改后复审</em></span>
                   <input type="file" accept="image/*" :disabled="!editable || uploading !== ''" @change="onPick('license', $event)" />
                   <img v-if="form.licenseUrl" class="doc-thumb" :src="fileUrl(form.licenseUrl)" alt="营业执照" />
                 </label>
                 <label class="desk-field">
-                  <span>产地证明照片</span>
+                  <span>产地证明照片<em v-if="approved" class="reaudit">改后复审</em></span>
                   <input type="file" accept="image/*" :disabled="!editable || uploading !== ''" @change="onPick('proof', $event)" />
                   <img v-if="form.originProofUrl" class="doc-thumb" :src="fileUrl(form.originProofUrl)" alt="产地证明" />
                 </label>
               </div>
               <div class="desk-span-2 desk-actions">
                 <button type="submit" class="desk-btn primary" :disabled="!editable || saving">
-                  {{ saving ? '提交中…' : shop?.auditStatus === 'rejected' ? '重新提交审核' : '提交审核' }}
+                  {{ saving ? '提交中…' : submitText }}
                 </button>
               </div>
             </form>
@@ -219,6 +230,17 @@ onMounted(load)
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px 16px;
+}
+
+.reaudit {
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: #fff7e8;
+  color: #8a4b08;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
 }
 
 .doc-thumb {
