@@ -29,6 +29,18 @@ export async function listByPage(body: API.PageRequest, options?: { [key: string
   })
 }
 
+/** 此处后端没有提供注释 POST /promotion/delete */
+export async function deletePromotion(body: API.DeleteRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/promotion/delete', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /promotion/offline */
 export async function offline(body: API.DeleteRequest, options?: { [key: string]: any }) {
   return request<API.BaseResponseBoolean>('/promotion/offline', {

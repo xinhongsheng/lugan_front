@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import request from '@/request'
@@ -9,7 +8,6 @@ import { TRACE_NODE_MAP, TRACE_RESULT_MAP, TRACE_STATUS_MAP } from '@/constants/
 
 type Row = Record<string, unknown>
 
-const router = useRouter()
 const tab = ref('code')
 const rows = ref<Row[]>([])
 const batches = ref<Row[]>([])
@@ -213,12 +211,6 @@ onMounted(async () => {
 
 <template>
   <page-container title="溯源管理" :tab-list="tabs" :tab-active-key="tab" @tab-change="changeTab">
-    <template #extra>
-      <a-space :size="4">
-        <a-button type="link" @click="router.push('/admin')">基础系统</a-button>
-        <a-button type="link" @click="router.push('/')">返回商城</a-button>
-      </a-space>
-    </template>
     <a-card v-if="tab === 'code'" :bordered="false" class="block">
       <a-form layout="inline">
         <a-form-item label="批次">

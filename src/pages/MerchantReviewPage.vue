@@ -3,8 +3,6 @@ import { onMounted, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { listMerchantReview, replyReview } from '@/api/reviewController'
 import MerchantGate from '@/components/MerchantGate.vue'
-import MerchantNav from '@/components/MerchantNav.vue'
-
 const rows = ref<API.ReviewVO[]>([])
 const replies = ref<Record<string, string>>({})
 
@@ -41,7 +39,6 @@ onMounted(load)
 <template>
   <div id="merchant-review-page">
     <MerchantGate>
-      <MerchantNav />
       <a-card title="评价回复">
         <a-table :data-source="rows" :pagination="false" row-key="id">
           <a-table-column title="评价" data-index="content" />
@@ -57,10 +54,3 @@ onMounted(load)
     </MerchantGate>
   </div>
 </template>
-
-<style scoped>
-#merchant-review-page {
-  max-width: 960px;
-  margin: 24px auto;
-}
-</style>

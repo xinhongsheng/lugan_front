@@ -2,14 +2,24 @@
 /* eslint-disable */
 // API 更新时间：
 // API 唯一标识：
+import * as memberRuleController from './memberRuleController'
 import * as userController from './userController'
 import * as userAdminController from './userAdminController'
+import * as traceSegmentController from './traceSegmentController'
+import * as traceScanController from './traceScanController'
+import * as traceNodeController from './traceNodeController'
+import * as traceCodeController from './traceCodeController'
+import * as traceBatchController from './traceBatchController'
+import * as traceVerifyController from './traceVerifyController'
 import * as systemController from './systemController'
+import * as merchantStatController from './merchantStatController'
+import * as scheduleTaskLogController from './scheduleTaskLogController'
 import * as reviewController from './reviewController'
 import * as refundController from './refundController'
 import * as promotionController from './promotionController'
 import * as promotionManageController from './promotionManageController'
 import * as productSpecController from './productSpecController'
+import * as productSkuController from './productSkuController'
 import * as productController from './productController'
 import * as priceBatchController from './priceBatchController'
 import * as presaleOrderController from './presaleOrderController'
@@ -18,7 +28,6 @@ import * as paymentFlowController from './paymentFlowController'
 import * as tradeOrderController from './tradeOrderController'
 import * as messageController from './messageController'
 import * as merchantController from './merchantController'
-import * as memberRuleController from './memberRuleController'
 import * as memberController from './memberController'
 import * as freightController from './freightController'
 import * as favoriteController from './favoriteController'
@@ -31,14 +40,24 @@ import * as articleController from './articleController'
 import * as addressController from './addressController'
 import * as homeController from './homeController'
 export default {
+  memberRuleController,
   userController,
   userAdminController,
+  traceSegmentController,
+  traceScanController,
+  traceNodeController,
+  traceCodeController,
+  traceBatchController,
+  traceVerifyController,
   systemController,
+  merchantStatController,
+  scheduleTaskLogController,
   reviewController,
   refundController,
   promotionController,
   promotionManageController,
   productSpecController,
+  productSkuController,
   productController,
   priceBatchController,
   presaleOrderController,
@@ -47,7 +66,6 @@ export default {
   tradeOrderController,
   messageController,
   merchantController,
-  memberRuleController,
   memberController,
   freightController,
   favoriteController,

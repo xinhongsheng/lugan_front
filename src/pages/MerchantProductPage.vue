@@ -4,8 +4,6 @@ import { message } from 'ant-design-vue'
 import { getHomeVo } from '@/api/homeController'
 import { addProduct, listMyProduct, shelfProduct, submitProduct, uploadProductCover } from '@/api/productController'
 import MerchantGate from '@/components/MerchantGate.vue'
-import MerchantNav from '@/components/MerchantNav.vue'
-
 const rows = ref<API.Product[]>([])
 const categories = ref<API.CategoryVO[]>([])
 const form = reactive<API.ProductAddRequest>({
@@ -97,7 +95,6 @@ onMounted(load)
 <template>
   <div id="merchant-product-page">
     <MerchantGate>
-      <MerchantNav />
       <a-card title="发布芦柑">
         <a-form layout="inline">
           <a-form-item label="分类">
@@ -130,10 +127,3 @@ onMounted(load)
     </MerchantGate>
   </div>
 </template>
-
-<style scoped>
-#merchant-product-page {
-  max-width: 1080px;
-  margin: 24px auto;
-}
-</style>

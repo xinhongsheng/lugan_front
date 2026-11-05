@@ -3,8 +3,6 @@ import { onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { getShipSheet, listMerchantOrder, shipOrder } from '@/api/tradeOrderController'
 import MerchantGate from '@/components/MerchantGate.vue'
-import MerchantNav from '@/components/MerchantNav.vue'
-
 const rows = ref<API.TradeOrderVO[]>([])
 const query = reactive<API.PageRequest>({ current: 1, pageSize: 10 })
 const logistics = reactive<Record<string, string>>({})
@@ -52,7 +50,6 @@ onMounted(load)
 <template>
   <div id="merchant-order-page">
     <MerchantGate>
-      <MerchantNav />
       <a-card title="现货订单">
         <a-table :data-source="rows" :pagination="false" row-key="id">
           <a-table-column title="订单号" data-index="orderNo" />
@@ -71,10 +68,3 @@ onMounted(load)
     </MerchantGate>
   </div>
 </template>
-
-<style scoped>
-#merchant-order-page {
-  max-width: 1080px;
-  margin: 24px auto;
-}
-</style>

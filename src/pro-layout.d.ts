@@ -6,5 +6,6 @@ declare module '@ant-design-vue/pro-layout' {
 
   const ProLayout: DefineComponent<object, object, unknown> & Plugin
   export const PageContainer: DefineComponent<object, object, unknown> & Plugin
+  export const FooterToolbar: DefineComponent<object, object, unknown>
   export default ProLayout
 }

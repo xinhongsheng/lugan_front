@@ -3,8 +3,6 @@ import { onMounted, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { listMySkus, updateSkuStock } from '@/api/productController'
 import MerchantGate from '@/components/MerchantGate.vue'
-import MerchantNav from '@/components/MerchantNav.vue'
-
 const rows = ref<API.MerchantSkuVO[]>([])
 const stocks = ref<Record<string, number>>({})
 
@@ -41,7 +39,6 @@ onMounted(load)
 <template>
   <div id="merchant-stock-page">
     <MerchantGate>
-      <MerchantNav />
       <a-card title="现货库存">
         <a-table :data-source="rows" :pagination="false" row-key="id">
           <a-table-column title="商品" data-index="productName" />
@@ -59,10 +56,3 @@ onMounted(load)
     </MerchantGate>
   </div>
 </template>
-
-<style scoped>
-#merchant-stock-page {
-  max-width: 960px;
-  margin: 24px auto;
-}
-</style>

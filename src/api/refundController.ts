@@ -29,7 +29,19 @@ export async function auditRefund(body: API.RefundAuditRequest, options?: { [key
   })
 }
 
-/** 商家退款分页 POST /refund/merchant/list/page/vo */
+/** 此处后端没有提供注释 POST /refund/handle */
+export async function handleRefund(body: API.RefundAuditRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/refund/handle', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
+/** 此处后端没有提供注释 POST /refund/merchant/list/page/vo */
 export async function listMerchantRefund(
   body: API.RefundOrderQueryRequest,
   options?: { [key: string]: any }
@@ -44,14 +56,10 @@ export async function listMerchantRefund(
   })
 }
 
-/** 商家处理退款 POST /refund/handle */
-export async function handleRefund(body: API.RefundAuditRequest, options?: { [key: string]: any }) {
-  return request<API.BaseResponseBoolean>('/refund/handle', {
+/** 此处后端没有提供注释 POST /refund/merchant/pending/count */
+export async function countMerchantPendingRefund(options?: { [key: string]: any }) {
+  return request<API.BaseResponseLong>('/refund/merchant/pending/count', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    data: body,
     ...(options || {}),
   })
 }

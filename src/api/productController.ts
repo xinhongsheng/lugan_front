@@ -71,19 +71,7 @@ export async function listProductVoByPage(
   })
 }
 
-/** 此处后端没有提供注释 POST /product/update */
-export async function updateProduct(body: API.Product, options?: { [key: string]: any }) {
-  return request<API.BaseResponseLong>('/product/update', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    data: body,
-    ...(options || {}),
-  })
-}
-
-/** 商家商品分页 POST /product/my/list/page/vo */
+/** 此处后端没有提供注释 POST /product/my/list/page/vo */
 export async function listMyProduct(body: API.AdminQueryRequest, options?: { [key: string]: any }) {
   return request<API.BaseResponsePageResultProduct>('/product/my/list/page/vo', {
     method: 'POST',
@@ -95,20 +83,11 @@ export async function listMyProduct(body: API.AdminQueryRequest, options?: { [ke
   })
 }
 
-/** 提交商品审核 POST /product/submit */
-export async function submitProduct(body: API.ProductShelfRequest, options?: { [key: string]: any }) {
-  return request<API.BaseResponseBoolean>('/product/submit', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    data: body,
-    ...(options || {}),
-  })
-}
-
-/** 商品上下架 POST /product/shelf */
-export async function shelfProduct(body: API.ProductShelfRequest, options?: { [key: string]: any }) {
+/** 此处后端没有提供注释 POST /product/shelf */
+export async function shelfProduct(
+  body: API.ProductShelfRequest,
+  options?: { [key: string]: any }
+) {
   return request<API.BaseResponseBoolean>('/product/shelf', {
     method: 'POST',
     headers: {
@@ -119,9 +98,12 @@ export async function shelfProduct(body: API.ProductShelfRequest, options?: { [k
   })
 }
 
-/** 设置现货库存 POST /productSku/stock/update */
-export async function updateSkuStock(body: API.ProductStockUpdateRequest, options?: { [key: string]: any }) {
-  return request<API.BaseResponseBoolean>('/productSku/stock/update', {
+/** 此处后端没有提供注释 POST /product/submit */
+export async function submitProduct(
+  body: API.ProductShelfRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseBoolean>('/product/submit', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -131,19 +113,29 @@ export async function updateSkuStock(body: API.ProductStockUpdateRequest, option
   })
 }
 
-export async function listMySkus(options?: { [key: string]: any }) {
-  return request<API.BaseResponseListMerchantSkuVO>('/productSku/my/list', {
+/** 此处后端没有提供注释 POST /product/update */
+export async function updateProduct(
+  body: API.ProductUpdateRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseLong>('/product/update', {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
     ...(options || {}),
   })
 }
 
-export async function uploadProductCover(file: File, options?: { [key: string]: any }) {
-  const data = new FormData()
-  data.append('file', file)
+/** 此处后端没有提供注释 POST /product/upload/cover */
+export async function uploadCover(body: {}, options?: { [key: string]: any }) {
   return request<API.BaseResponseString>('/product/upload/cover', {
     method: 'POST',
-    data,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
     ...(options || {}),
   })
 }

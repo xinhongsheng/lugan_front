@@ -3,8 +3,6 @@ import { onMounted, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { handleRefund, listMerchantRefund } from '@/api/refundController'
 import MerchantGate from '@/components/MerchantGate.vue'
-import MerchantNav from '@/components/MerchantNav.vue'
-
 const rows = ref<API.RefundOrderVO[]>([])
 const remark = ref('同意退款')
 
@@ -33,7 +31,6 @@ onMounted(load)
 <template>
   <div id="merchant-refund-page">
     <MerchantGate>
-      <MerchantNav />
       <a-card title="退款处理">
         <a-input v-model:value="remark" placeholder="处理原因" />
         <a-table :data-source="rows" :pagination="false" row-key="id">
@@ -51,10 +48,3 @@ onMounted(load)
     </MerchantGate>
   </div>
 </template>
-
-<style scoped>
-#merchant-refund-page {
-  max-width: 960px;
-  margin: 24px auto;
-}
-</style>

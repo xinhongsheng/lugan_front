@@ -6,7 +6,7 @@ import { getHomeVo } from '@/api/homeController'
 import { listOpenPresaleActivityVoByPage } from '@/api/presaleActivityController'
 import { listProductVoByPage } from '@/api/productController'
 import { listMyCartVoByPage } from '@/api/cartController'
-import { getLoginUser } from '@/api/userController'
+import { getLoginUser, userLogout } from '@/api/userController'
 import { HOME_ART } from '@/constants/homeArt'
 import { fileUrl } from '@/utils/fileUrl'
 
@@ -86,6 +86,10 @@ const searched = ref(false)
 const searchResult = ref<API.ProductVO[]>([])
 const searchTotal = ref('0')
 const loginUser = ref<API.UserVO | null>(null)
+const isStaff = computed(() => {
+  const role = loginUser.value?.userRole
+  return role === 'admin' || role === 'operator'
+})
 const cartCount = ref(0)
 const traceCode = ref('')
 const activeNav = ref('home')
@@ -326,6 +330,35 @@ async function loadHome() {
   }
 }
 
+function avatarText(user: API.UserVO) {
+  return (user.userName || user.userAccount || '芦').slice(0, 1)
+}
+
+async function onUserMenu(info: { key: string | number }) {
+  const key = String(info.key)
+  if (key === 'profile') {
+    await router.push('/user/profile')
+    return
+  }
+  if (key === 'order') {
+    await router.push({ path: '/user/profile', query: { section: 'order' } })
+    return
+  }
+  if (key === 'merchant') {
+    await router.push('/merchant/apply')
+    return
+  }
+  if (key === 'admin') {
+    await router.push('/admin')
+    return
+  }
+  if (key === 'logout') {
+    await userLogout()
+    message.success('已退出')
+    await loadSession()
+  }
+}
+
 async function loadSession() {
   try {
     const response = await getLoginUser({ skipAuthRedirect: true })
@@ -436,11 +469,25 @@ onBeforeUnmount(stopBanner)
         <span>欢迎来到 泉州永春芦柑营销平台　|　原产地直供 · 产地溯源 · 助农兴农</span>
         <nav class="welcome-links">
           <router-link v-if="!loginUser" to="/user/login">登录 / 注册</router-link>
-          <router-link v-else to="/user/profile">{{ loginUser.userName || loginUser.userAccount }}</router-link>
-          <router-link to="/user/profile">个人中心</router-link>
-          <router-link v-if="loginUser && (loginUser.userRole === 'admin' || loginUser.userRole === 'operator')" to="/admin">管理后台</router-link>
-          <router-link to="/user/login">商家中心</router-link>
-          <router-link to="/user/profile">我的订单</router-link>
+          <a-dropdown v-else :trigger="['click']">
+            <button type="button" class="avatar-trigger" aria-label="账号菜单">
+              <a-avatar :size="22" :src="fileUrl(loginUser.userAvatar)">
+                {{ avatarText(loginUser) }}
+              </a-avatar>
+              <span>{{ loginUser.userName || loginUser.userAccount }}</span>
+              <span class="avatar-caret" aria-hidden="true">▾</span>
+            </button>
+            <template #overlay>
+              <a-menu @click="onUserMenu">
+                <a-menu-item key="profile">个人中心</a-menu-item>
+                <a-menu-item key="order">我的订单</a-menu-item>
+                <a-menu-item key="merchant">商家中心</a-menu-item>
+                <a-menu-item v-if="isStaff" key="admin">管理后台</a-menu-item>
+                <a-menu-divider />
+                <a-menu-item key="logout">退出登录</a-menu-item>
+              </a-menu>
+            </template>
+          </a-dropdown>
           <a href="mailto:service@yongchun-lugan.com">客服咨询</a>
         </nav>
       </div>
@@ -853,6 +900,24 @@ onBeforeUnmount(stopBanner)
 
 .welcome-links a {
   color: #666;
+}
+
+.avatar-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.avatar-caret {
+  font-size: 10px;
+  color: #bbb;
 }
 
 .mast {

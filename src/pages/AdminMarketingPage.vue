@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { adminPage, adminPost } from '@/api/adminController'
@@ -16,7 +15,6 @@ import {
 
 type Row = Record<string, unknown>
 
-const router = useRouter()
 const tab = ref('coupon')
 const rows = ref<Row[]>([])
 const loading = ref(false)
@@ -374,13 +372,6 @@ onMounted(load)
 
 <template>
   <page-container title="营销管理" :tab-list="tabs" :tab-active-key="tab" @tab-change="changeTab">
-    <template #extra>
-      <a-space :size="4">
-        <a-button type="link" @click="router.push('/admin')">基础系统</a-button>
-        <a-button type="link" @click="router.push('/admin/presale')">预售批次</a-button>
-        <a-button type="link" @click="router.push('/')">返回商城</a-button>
-      </a-space>
-    </template>
     <a-card :bordered="false">
       <div class="toolbar">
         <a-button type="primary" @click="openCreate">新建</a-button>

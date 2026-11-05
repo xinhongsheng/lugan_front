@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { adminPage, adminPost } from '@/api/adminController'
@@ -11,7 +10,6 @@ import { rawUploadFile } from '@/utils/rawUploadFile'
 
 type Row = Record<string, unknown>
 
-const router = useRouter()
 const role = ref('')
 const loginUserId = ref('')
 const tab = ref('user')
@@ -483,17 +481,6 @@ onMounted(async () => {
     :tab-active-key="tab"
     @tab-change="changeTab"
   >
-    <template #extra>
-      <a-space :size="4">
-        <a-button type="link" @click="router.push('/admin/catalog')">商品类目</a-button>
-        <a-button type="link" @click="router.push('/admin/marketing')">营销管理</a-button>
-        <a-button type="link" @click="router.push('/admin/trace')">溯源管理</a-button>
-        <a-button type="link" @click="router.push('/admin/order')">订单交易</a-button>
-        <a-button type="link" @click="router.push('/')">返回商城</a-button>
-        <a-tag color="orange">{{ isAdmin ? '管理员' : '运营人员' }}</a-tag>
-      </a-space>
-    </template>
-
     <a-card :bordered="false" class="block">
       <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="关键字">

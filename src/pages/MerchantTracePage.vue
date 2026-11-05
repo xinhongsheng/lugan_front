@@ -11,8 +11,6 @@ import {
   submitTraceBatch,
 } from '@/api/merchantPortalController'
 import MerchantGate from '@/components/MerchantGate.vue'
-import MerchantNav from '@/components/MerchantNav.vue'
-
 const products = ref<API.Product[]>([])
 const skus = ref<API.MerchantSkuVO[]>([])
 const rows = ref<API.TraceBatch[]>([])
@@ -82,7 +80,6 @@ onMounted(load)
 <template>
   <div id="merchant-trace-page">
     <MerchantGate>
-      <MerchantNav />
       <a-card title="新建采摘批次">
         <a-form layout="inline">
           <a-form-item label="商品">
@@ -129,10 +126,3 @@ onMounted(load)
     </MerchantGate>
   </div>
 </template>
-
-<style scoped>
-#merchant-trace-page {
-  max-width: 1080px;
-  margin: 24px auto;
-}
-</style>

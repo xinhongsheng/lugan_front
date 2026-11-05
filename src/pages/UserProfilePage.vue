@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import {
   getLoginUser,
@@ -27,6 +27,7 @@ import { HOME_ART } from '@/constants/homeArt'
 import { fileUrl } from '@/utils/fileUrl'
 
 const router = useRouter()
+const route = useRoute()
 const user = ref<API.UserVO>({})
 const profile = reactive<API.UserUpdateRequest>({
   userName: '',
@@ -343,6 +344,16 @@ async function logout() {
   message.success('已退出')
   await router.push('/user/login')
 }
+
+function syncSection() {
+  const raw = route.query.section
+  const key = Array.isArray(raw) ? raw[0] : raw
+  if (typeof key === 'string' && MENUS.some((item) => item.key === key)) {
+    section.value = key
+  }
+}
+
+watch(() => route.query.section, syncSection, { immediate: true })
 
 onMounted(async () => {
   await loadUser()

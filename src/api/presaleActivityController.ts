@@ -47,12 +47,39 @@ export async function listPresaleActivityVoByPage(
   })
 }
 
+/** 此处后端没有提供注释 POST /presaleActivity/my/list/page/vo */
+export async function listMyPresale(body: API.PageRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponsePageResultPresaleActivityVO>('/presaleActivity/my/list/page/vo', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /presaleActivity/open/list/vo */
 export async function listOpenPresaleActivityVoByPage(
   body: API.PageRequest,
   options?: { [key: string]: any }
 ) {
   return request<API.BaseResponsePageResultPresaleActivityVO>('/presaleActivity/open/list/vo', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
+/** 此处后端没有提供注释 POST /presaleActivity/stock */
+export async function adjustPresaleStock(
+  body: API.PresaleStockRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseBoolean>('/presaleActivity/stock', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

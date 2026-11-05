@@ -26,6 +26,18 @@ export async function listCouponByPage(body: API.PageRequest, options?: { [key: 
   })
 }
 
+/** 此处后端没有提供注释 POST /coupon/delete */
+export async function deleteCoupon(body: API.DeleteRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/coupon/delete', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /coupon/grant */
 export async function grantCoupon(body: API.CouponGrantRequest, options?: { [key: string]: any }) {
   return request<API.BaseResponseInteger>('/coupon/grant', {

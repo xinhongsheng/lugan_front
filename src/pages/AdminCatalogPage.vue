@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { adminPage, adminPost } from '@/api/adminController'
@@ -11,7 +10,6 @@ import { rawUploadFile } from '@/utils/rawUploadFile'
 
 type Row = Record<string, unknown>
 
-const router = useRouter()
 const tab = ref('category')
 const specTab = ref<'diameter' | 'weight'>('diameter')
 const rows = ref<Row[]>([])
@@ -468,14 +466,6 @@ onMounted(async () => {
     :tab-active-key="tab"
     @tab-change="changeTab"
   >
-    <template #extra>
-      <a-space :size="4">
-        <a-button type="link" @click="router.push('/admin')">基础系统</a-button>
-        <a-button type="link" @click="router.push('/admin/order')">订单交易</a-button>
-        <a-button type="link" @click="router.push('/')">返回商城</a-button>
-      </a-space>
-    </template>
-
     <a-tabs v-if="tab === 'spec'" :active-key="specTab" class="spec-tabs" @change="(key: string) => changeSpecTab(key)">
       <a-tab-pane key="diameter" tab="果径" />
       <a-tab-pane key="weight" tab="重量" />

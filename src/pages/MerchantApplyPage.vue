@@ -2,7 +2,6 @@
 import { onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { addMerchant, getMyMerchant, updateMerchant } from '@/api/merchantController'
-import MerchantNav from '@/components/MerchantNav.vue'
 
 const loading = ref(false)
 const form = reactive<API.Merchant>({
@@ -53,7 +52,6 @@ onMounted(load)
 
 <template>
   <div id="merchant-apply-page">
-    <MerchantNav />
     <a-card title="入驻资料">
       <p v-if="form.auditStatus">当前状态：{{ statusText[form.auditStatus] || form.auditStatus }}</p>
       <p v-if="form.auditNote">驳回说明：{{ form.auditNote }}</p>
@@ -83,7 +81,6 @@ onMounted(load)
 
 <style scoped>
 #merchant-apply-page {
-  max-width: 720px;
-  margin: 24px auto;
+  max-width: 40rem;
 }
 </style>

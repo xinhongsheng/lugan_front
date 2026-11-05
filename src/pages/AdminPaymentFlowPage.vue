@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { listPaymentFlowVoByPage } from '@/api/paymentFlowController'
 import { PAY_BIZ_MAP, PAY_CHANNEL_MAP } from '@/constants/order'
 
-const router = useRouter()
 const loading = ref(false)
 const rows = ref<API.PaymentFlowVO[]>([])
 const total = ref(0)
@@ -65,9 +63,6 @@ onMounted(load)
 
 <template>
   <page-container title="支付流水">
-    <template #extra>
-      <a-button type="link" @click="router.push('/admin/order')">订单</a-button>
-    </template>
     <a-card :bordered="false" class="block">
       <a-form layout="inline" @finish="search">
         <a-form-item label="订单类型">

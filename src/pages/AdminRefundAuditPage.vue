@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { auditRefund, listRefundOrderVoByPage } from '@/api/refundController'
 import { REFUND_STATUS_MAP, REFUND_STATUS_OPTIONS } from '@/constants/order'
 
-const router = useRouter()
 const loading = ref(false)
 const saving = ref(false)
 const open = ref(false)
@@ -91,12 +89,6 @@ onMounted(load)
 
 <template>
   <page-container title="售后退款审核">
-    <template #extra>
-      <a-space :size="4">
-        <a-button type="link" @click="router.push('/admin/order')">订单</a-button>
-        <a-button type="link" @click="router.push('/')">返回商城</a-button>
-      </a-space>
-    </template>
     <a-card :bordered="false" class="block">
       <a-form layout="inline" @finish="search">
         <a-form-item label="订单号"><a-input v-model:value="query.orderNo" allow-clear /></a-form-item>

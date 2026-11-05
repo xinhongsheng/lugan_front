@@ -26,8 +26,9 @@ export async function deleteArticle(body: API.DeleteRequest, options?: { [key: s
   })
 }
 
-/** 已发布文章详情 GET /article/get/vo */
+/** 此处后端没有提供注释 GET /article/get/vo */
 export async function getArticleVoById(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.getArticleVOByIdParams,
   options?: { [key: string]: any }
 ) {
@@ -40,12 +41,12 @@ export async function getArticleVoById(
   })
 }
 
-/** 已发布文章分页 POST /article/open/list/page/vo */
-export async function listOpenArticleVoByPage(
-  body: API.ArticleQueryRequest,
+/** 此处后端没有提供注释 POST /article/list/page/vo */
+export async function listArticleByPage(
+  body: API.AdminQueryRequest,
   options?: { [key: string]: any }
 ) {
-  return request<API.BaseResponsePageResultArticleVO>('/article/open/list/page/vo', {
+  return request<API.BaseResponsePageResultArticle>('/article/list/page/vo', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -55,12 +56,12 @@ export async function listOpenArticleVoByPage(
   })
 }
 
-/** 此处后端没有提供注释 POST /article/list/page/vo */
-export async function listArticleByPage(
-  body: API.AdminQueryRequest,
+/** 此处后端没有提供注释 POST /article/open/list/page/vo */
+export async function listOpenArticleVoByPage(
+  body: API.ArticleQueryRequest,
   options?: { [key: string]: any }
 ) {
-  return request<API.BaseResponsePageResultArticle>('/article/list/page/vo', {
+  return request<API.BaseResponsePageResultArticleVO>('/article/open/list/page/vo', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, h, reactive, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { clearMenuItem, getMenuData } from '@ant-design-vue/pro-layout'
 import { getLoginUser } from '@/api/userController'
+import { HOME_ART } from '@/constants/homeArt'
 import { fileUrl } from '@/utils/fileUrl'
 
 const router = useRouter()
@@ -31,11 +32,23 @@ const isFlush = computed(
     route.path.startsWith('/user/reset') ||
     route.path.startsWith('/user/profile') ||
     route.path.startsWith('/promotion') ||
-    route.path.startsWith('/admin'),
+    route.path.startsWith('/admin') ||
+    route.path.startsWith('/merchant'),
 )
+const isCart = computed(() => route.path === '/cart')
 
 function avatarSrc(path?: string) {
   return fileUrl(path)
+}
+
+function renderMallBrand() {
+  return h(RouterLink, { to: '/', class: 'mall-brand' }, () => [
+    h('img', { class: 'mall-mark', src: HOME_ART.logo, alt: '' }),
+    h('span', null, [
+      h('strong', null, '泉州永春芦柑营销平台'),
+      h('small', null, '永春芦柑 · 产地直供 · 助农兴农'),
+    ]),
+  ])
 }
 
 function avatarText(user: API.UserVO) {
@@ -48,7 +61,7 @@ const layoutConf = reactive({
   layout: 'top' as const,
   navTheme: 'light' as const,
   headerTheme: 'light' as const,
-  contentWidth: (route.path.startsWith('/admin') ? 'Fixed' : 'Fluid') as 'Fluid' | 'Fixed',
+  contentWidth: 'Fluid' as const,
   fixedHeader: true,
   fixSiderbar: false,
   menuData,
@@ -69,7 +82,7 @@ watch(
   () => route.path,
   (path) => {
     selectedKeys.value = [path]
-    layoutConf.contentWidth = path.startsWith('/admin') ? 'Fixed' : 'Fluid'
+    layoutConf.contentWidth = 'Fluid'
     loadLoginUser()
   },
   { immediate: true },
@@ -77,14 +90,24 @@ watch(
 </script>
 
 <template>
-  <div id="site-shell" class="site-shell" :class="{ 'is-flush': isFlush }">
+  <div id="site-shell" class="site-shell" :class="{ 'is-flush': isFlush, 'is-cart': isCart }">
     <pro-layout
       v-bind="layoutConf"
       v-model:collapsed="collapsed"
       v-model:selected-keys="selectedKeys"
       v-model:open-keys="openKeys"
+      :menu-header-render="isCart ? renderMallBrand : undefined"
       :locale="false"
     >
+      <template v-if="isCart" #menuHeaderRender>
+        <router-link to="/" class="mall-brand">
+          <img class="mall-mark" :src="HOME_ART.logo" alt="" />
+          <span>
+            <strong>泉州永春芦柑营销平台</strong>
+            <small>永春芦柑 · 产地直供 · 助农兴农</small>
+          </span>
+        </router-link>
+      </template>
       <template #rightContentRender>
         <router-link v-if="loginUser" to="/user/profile" class="avatar-link" title="个人中心">
           <a-avatar :size="32" shape="square" :src="avatarSrc(loginUser.userAvatar)">
@@ -197,6 +220,55 @@ watch(
   letter-spacing: -0.03em;
 }
 
+.site-shell.is-cart .ant-pro-top-nav-header,
+.site-shell.is-cart .ant-pro-global-header {
+  height: 72px !important;
+  line-height: normal !important;
+}
+
+.site-shell.is-cart .mall-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  line-height: 1.2;
+  color: #e8870a;
+  text-decoration: none;
+}
+
+.site-shell.is-cart .mall-mark {
+  display: block;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+}
+
+.site-shell.is-cart .mall-brand strong,
+.site-shell.is-cart .mall-brand small {
+  display: block;
+}
+
+.site-shell.is-cart .mall-brand strong {
+  color: #e8870a;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.site-shell.is-cart .mall-brand small {
+  margin-top: 2px;
+  color: #b0b0b0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.site-shell.is-cart .ant-pro-top-nav-header-logo,
+.site-shell.is-cart .ant-pro-global-header-logo {
+  min-width: 280px;
+}
+
 .site-shell .ant-menu-horizontal {
   border-bottom: none !important;
 }
@@ -207,7 +279,10 @@ watch(
 
 .site-shell.is-flush .ant-layout-footer,
 .site-shell.is-flush .ant-pro-top-nav-header,
-.site-shell.is-flush .ant-layout-header {
+.site-shell.is-flush .ant-pro-global-header,
+.site-shell.is-flush .ant-layout-header,
+.site-shell.is-flush .ant-drawer,
+.site-shell.is-flush .ant-drawer-mask {
   display: none !important;
 }
 
@@ -222,9 +297,9 @@ watch(
 .site-shell.is-flush .ant-pro-page-container-wrap .ant-page-header-heading,
 .site-shell.is-flush .ant-pro-page-container-wrap .ant-page-header-footer {
   box-sizing: border-box;
-  max-width: 1200px;
-  margin-right: auto;
-  margin-left: auto;
+  max-width: 100%;
+  margin-right: 0;
+  margin-left: 0;
 }
 
 .site-shell.is-flush .ant-pro-page-container-children-content {

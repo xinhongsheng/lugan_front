@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import {
@@ -12,7 +11,6 @@ import {
 import { getProductVoById, listProductVoByPage } from '@/api/productController'
 import { PRESALE_ACTIVITY_STATUS_MAP } from '@/constants/presale'
 
-const router = useRouter()
 const loading = ref(false)
 const saving = ref(false)
 const open = ref(false)
@@ -158,14 +156,6 @@ onMounted(async () => {
 
 <template>
   <page-container title="采摘季预售">
-    <template #extra>
-      <a-space :size="4">
-        <a-button type="link" @click="router.push('/admin/presale-order')">预售订单</a-button>
-        <a-button type="link" @click="router.push('/admin/presale-task')">关单日志</a-button>
-        <a-button type="link" @click="router.push('/admin/order')">订单</a-button>
-        <a-button type="link" @click="router.push('/')">返回商城</a-button>
-      </a-space>
-    </template>
     <a-card :bordered="false" class="block">
       <a-form layout="inline" @finish="search">
         <a-form-item label="标题"><a-input v-model:value="query.title" allow-clear /></a-form-item>

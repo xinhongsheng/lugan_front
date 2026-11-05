@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { exportTradeOrder, listAllTradeOrderVoByPage } from '@/api/tradeOrderController'
@@ -13,7 +12,6 @@ import {
   REFUND_STATUS_OPTIONS,
 } from '@/constants/order'
 
-const router = useRouter()
 const loading = ref(false)
 const exporting = ref(false)
 const rows = ref<API.TradeOrderAdminVO[]>([])
@@ -127,18 +125,6 @@ onMounted(load)
 
 <template>
   <page-container title="订单与交易">
-    <template #extra>
-      <a-space :size="4">
-        <a-button type="link" @click="router.push('/admin')">基础系统</a-button>
-        <a-button type="link" @click="router.push('/admin/refund')">退款审核</a-button>
-        <a-button type="link" @click="router.push('/admin/freight')">运费模板</a-button>
-        <a-button type="link" @click="router.push('/admin/presale')">预售配置</a-button>
-        <a-button type="link" @click="router.push('/admin/presale-order')">预售订单</a-button>
-        <a-button type="link" @click="router.push('/admin/payment')">支付流水</a-button>
-        <a-button type="link" @click="router.push('/')">返回商城</a-button>
-      </a-space>
-    </template>
-
     <a-card :bordered="false" class="block">
       <a-form layout="inline" @finish="search">
         <a-form-item label="订单号"><a-input v-model:value="query.orderNo" allow-clear /></a-form-item>

@@ -85,6 +85,18 @@ export async function getTradeOrderVoById(
   })
 }
 
+/** 此处后端没有提供注释 POST /order/merchant/list/page/vo */
+export async function listMerchantOrder(body: API.PageRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponsePageResultMerchantOrderVO>('/order/merchant/list/page/vo', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /order/my/list/page/vo */
 export async function listMyTradeOrderVoByPage(
   body: API.PageRequest,
@@ -136,26 +148,17 @@ export async function shipOrder(body: API.OrderShipRequest, options?: { [key: st
   })
 }
 
-/** 商家现货订单 POST /order/merchant/list/page/vo */
-export async function listMerchantOrder(body: API.PageRequest, options?: { [key: string]: any }) {
-  return request<API.BaseResponsePageResultTradeOrderVO>('/order/merchant/list/page/vo', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    data: body,
-    ...(options || {}),
-  })
-}
-
-/** 发货单 GET /order/ship/sheet */
-export async function getShipSheet(
-  params: { id: string },
+/** 此处后端没有提供注释 GET /order/ship/sheet */
+export async function shipSheet(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.shipSheetParams,
   options?: { [key: string]: any }
 ) {
   return request<API.BaseResponseTradeOrderDetailVO>('/order/ship/sheet', {
     method: 'GET',
-    params,
+    params: {
+      ...params,
+    },
     ...(options || {}),
   })
 }

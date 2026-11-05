@@ -32,6 +32,36 @@ export async function listAllPresaleOrderVoByPage(
   })
 }
 
+/** 此处后端没有提供注释 POST /presaleOrder/bindTrace */
+export async function bindPresaleTrace(
+  body: API.PresaleBindTraceRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseBoolean>('/presaleOrder/bindTrace', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
+/** 此处后端没有提供注释 POST /presaleOrder/close */
+export async function closePresaleOrder(
+  body: API.OrderIdRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseBoolean>('/presaleOrder/close', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /presaleOrder/confirm */
 export async function confirmPresaleOrder(
   body: API.OrderIdRequest,
@@ -73,6 +103,33 @@ export async function getPresaleOrderVoById(
     params: {
       ...params,
     },
+    ...(options || {}),
+  })
+}
+
+/** 此处后端没有提供注释 POST /presaleOrder/merchant/list/page/vo */
+export async function listMerchantPresale(body: API.PageRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponsePageResultPresaleOrderVO>('/presaleOrder/merchant/list/page/vo', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
+/** 此处后端没有提供注释 POST /presaleOrder/merchant/ship */
+export async function shipMerchantPresale(
+  body: API.PresaleShipRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseString>('/presaleOrder/merchant/ship', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
     ...(options || {}),
   })
 }
@@ -122,33 +179,6 @@ export async function shipPresaleOrder(
   options?: { [key: string]: any }
 ) {
   return request<API.BaseResponseString>('/presaleOrder/ship', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    data: body,
-    ...(options || {}),
-  })
-}
-
-/** 此处后端没有提供注释 POST /presaleOrder/close */
-export async function closePresaleOrder(body: API.OrderIdRequest, options?: { [key: string]: any }) {
-  return request<API.BaseResponseBoolean>('/presaleOrder/close', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    data: body,
-    ...(options || {}),
-  })
-}
-
-/** 此处后端没有提供注释 POST /presaleOrder/bindTrace */
-export async function bindPresaleTrace(
-  body: API.PresaleBindTraceRequest,
-  options?: { [key: string]: any },
-) {
-  return request<API.BaseResponseBoolean>('/presaleOrder/bindTrace', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

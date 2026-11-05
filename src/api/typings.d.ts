@@ -114,6 +114,13 @@ declare namespace API {
     sort?: number
   }
 
+  type BaseResponseArticleDetailVO = {
+    code?: number
+    data?: ArticleDetailVO
+    message?: string
+    traceId?: string
+  }
+
   type BaseResponseBoolean = {
     code?: number
     data?: boolean
@@ -156,6 +163,27 @@ declare namespace API {
     traceId?: string
   }
 
+  type BaseResponseListMerchantSkuVO = {
+    code?: number
+    data?: MerchantSkuVO[]
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponseListMerchantStatSpecVO = {
+    code?: number
+    data?: MerchantStatSpecVO[]
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponseListTraceNodeVO = {
+    code?: number
+    data?: TraceNodeVO[]
+    message?: string
+    traceId?: string
+  }
+
   type BaseResponseLong = {
     code?: number
     data?: string
@@ -177,16 +205,30 @@ declare namespace API {
     traceId?: string
   }
 
-  type BaseResponsePageResultAddressVO = {
+  type BaseResponseMerchantBatchDetailVO = {
     code?: number
-    data?: PageResultAddressVO
+    data?: MerchantBatchDetailVO
     message?: string
     traceId?: string
   }
 
-  type BaseResponseArticleDetailVO = {
+  type BaseResponseMerchantStatSummaryVO = {
     code?: number
-    data?: ArticleDetailVO
+    data?: MerchantStatSummaryVO
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponseMerchantVO = {
+    code?: number
+    data?: MerchantVO
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponsePageResultAddressVO = {
+    code?: number
+    data?: PageResultAddressVO
     message?: string
     traceId?: string
   }
@@ -264,6 +306,20 @@ declare namespace API {
   type BaseResponsePageResultGroupTeamVO = {
     code?: number
     data?: PageResultGroupTeamVO
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponsePageResultMerchantOrderVO = {
+    code?: number
+    data?: PageResultMerchantOrderVO
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponsePageResultMerchantStatDayVO = {
+    code?: number
+    data?: PageResultMerchantStatDayVO
     message?: string
     traceId?: string
   }
@@ -373,6 +429,41 @@ declare namespace API {
     traceId?: string
   }
 
+  type BaseResponsePageResultScheduleTaskLogVO = {
+    code?: number
+    data?: PageResultScheduleTaskLogVO
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponsePageResultTraceBatch = {
+    code?: number
+    data?: PageResultTraceBatch
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponsePageResultTraceCodeVO = {
+    code?: number
+    data?: PageResultTraceCodeVO
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponsePageResultTraceScanLogVO = {
+    code?: number
+    data?: PageResultTraceScanLogVO
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponsePageResultTraceSegmentVO = {
+    code?: number
+    data?: PageResultTraceSegmentVO
+    message?: string
+    traceId?: string
+  }
+
   type BaseResponsePageResultTradeOrderAdminVO = {
     code?: number
     data?: PageResultTradeOrderAdminVO
@@ -425,6 +516,13 @@ declare namespace API {
   type BaseResponseString = {
     code?: number
     data?: string
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponseTraceVerifyVO = {
+    code?: number
+    data?: TraceVerifyVO
     message?: string
     traceId?: string
   }
@@ -584,8 +682,17 @@ declare namespace API {
     isDelete?: number
   }
 
+  type exportDailyParams = {
+    queryRequest: MerchantStatQueryRequest
+  }
+
   type exportTradeOrderParams = {
     queryRequest: TradeOrderAdminQueryRequest
+  }
+
+  type exportUsingGETParams = {
+    segmentId: string
+    type?: string
   }
 
   type FavoriteAddRequest = {
@@ -641,11 +748,11 @@ declare namespace API {
     freeAmount?: number
   }
 
-  type getGroupVOParams = {
+  type getArticleVOByIdParams = {
     id: string
   }
 
-  type getArticleVOByIdParams = {
+  type getGroupVOParams = {
     id: string
   }
 
@@ -720,15 +827,15 @@ declare namespace API {
   type Merchant = {
     id?: string
     userId?: string
-    shopName?: string
-    licenseNo?: string
-    originProof?: string
     farmerName?: string
     phone?: string
+    shopName?: string
     originAreaCode?: string
     address?: string
+    licenseNo?: string
     licenseUrl?: string
     originProofUrl?: string
+    originProof?: string
     auditStatus?: string
     auditNote?: string
     shopStatus?: number
@@ -737,21 +844,126 @@ declare namespace API {
     isDelete?: number
   }
 
+  type MerchantBatchDetailVO = {
+    id?: string
+    batchNo?: string
+    productId?: string
+    productName?: string
+    originPlace?: string
+    originAreaCode?: string
+    pickDate?: string
+    grade?: string
+    plotName?: string
+    inspectNote?: string
+    batchStatus?: string
+    auditStatus?: string
+    auditNote?: string
+    codeCount?: number
+    activeCodeCount?: number
+    sampleCodes?: string[]
+    nodeList?: MerchantBatchNodeVO[]
+  }
+
+  type MerchantBatchNodeVO = {
+    nodeType?: string
+    nodeName?: string
+    operateTime?: string
+    note?: string
+    codeCount?: number
+  }
+
+  type MerchantOrderVO = {
+    id?: string
+    orderNo?: string
+    goodsAmount?: number
+    freightAmount?: number
+    discountAmount?: number
+    payAmount?: number
+    orderStatus?: string
+    logisticsNo?: string
+    refundStatus?: string
+    createTime?: string
+    itemList?: TradeOrderItemVO[]
+    receiverName?: string
+    receiverPhone?: string
+    province?: string
+    city?: string
+    district?: string
+    detailAddress?: string
+  }
+
+  type MerchantSkuVO = {
+    id?: string
+    productId?: string
+    productName?: string
+    skuName?: string
+    priceMode?: string
+    salePrice?: number
+    stock?: number
+    lockedStock?: number
+    availableStock?: number
+    safetyStock?: number
+    warnFlag?: number
+    shelfStatus?: number
+    auditStatus?: string
+    batchNo?: string
+  }
+
+  type MerchantStatDayVO = {
+    statDate?: string
+    amount?: number
+    orderCount?: number
+    waitingShipCount?: number
+    topSkuName?: string
+  }
+
+  type MerchantStatQueryRequest = {
+    current?: number
+    pageSize?: number
+    sortField?: string
+    sortOrder?: string
+    skuName?: string
+    days?: number
+  }
+
+  type MerchantStatSpecVO = {
+    skuName?: string
+    amount?: number
+    quantity?: number
+  }
+
+  type MerchantStatSummaryVO = {
+    startDate?: string
+    endDate?: string
+    totalAmount?: number
+    orderCount?: number
+    avgAmount?: number
+    deltaAmount?: number
+    waitingShipCount?: number
+    lowStockCount?: number
+  }
+
+  type MerchantTraceNodeRequest = {
+    batchId?: string
+    nodeType?: string
+    note?: string
+  }
+
   type MerchantVO = {
     id?: string
     userId?: string
     userAccount?: string
     userName?: string
     userPhone?: string
-    shopName?: string
-    licenseNo?: string
-    originProof?: string
     farmerName?: string
     phone?: string
+    shopName?: string
     originAreaCode?: string
     address?: string
+    licenseNo?: string
     licenseUrl?: string
     originProofUrl?: string
+    originProof?: string
     auditStatus?: string
     auditNote?: string
     shopStatus?: number
@@ -802,6 +1014,12 @@ declare namespace API {
   type OrderRefundRequest = {
     id?: string
     reason?: string
+    evidenceUrls?: string
+  }
+
+  type OrderShipRequest = {
+    id?: string
+    logisticsNo?: string
   }
 
   type PageRequest = {
@@ -868,6 +1086,16 @@ declare namespace API {
 
   type PageResultGroupTeamVO = {
     list?: GroupTeamVO[]
+    total?: string
+  }
+
+  type PageResultMerchantOrderVO = {
+    list?: MerchantOrderVO[]
+    total?: string
+  }
+
+  type PageResultMerchantStatDayVO = {
+    list?: MerchantStatDayVO[]
     total?: string
   }
 
@@ -946,6 +1174,31 @@ declare namespace API {
     total?: string
   }
 
+  type PageResultScheduleTaskLogVO = {
+    list?: ScheduleTaskLogVO[]
+    total?: string
+  }
+
+  type PageResultTraceBatch = {
+    list?: TraceBatch[]
+    total?: string
+  }
+
+  type PageResultTraceCodeVO = {
+    list?: TraceCodeVO[]
+    total?: string
+  }
+
+  type PageResultTraceScanLogVO = {
+    list?: TraceScanLogVO[]
+    total?: string
+  }
+
+  type PageResultTraceSegmentVO = {
+    list?: TraceSegmentVO[]
+    total?: string
+  }
+
   type PageResultTradeOrderAdminVO = {
     list?: TradeOrderAdminVO[]
     total?: string
@@ -1001,37 +1254,6 @@ declare namespace API {
     changeAmount?: number
     reason?: string
     createTime?: string
-  }
-
-  type ScheduleTaskLogQueryRequest = {
-    current?: number
-    pageSize?: number
-    sortField?: string
-    sortOrder?: string
-    taskCode?: string
-    runStatus?: string
-  }
-
-  type ScheduleTaskLogVO = {
-    id?: string
-    taskCode?: string
-    bizId?: string
-    runStatus?: string
-    resultMessage?: string
-    runTime?: string
-    createTime?: string
-  }
-
-  type PageResultScheduleTaskLogVO = {
-    list?: ScheduleTaskLogVO[]
-    total?: number
-  }
-
-  type BaseResponsePageResultScheduleTaskLogVO = {
-    code?: number
-    data?: PageResultScheduleTaskLogVO
-    message?: string
-    traceId?: string
   }
 
   type PointRedeemRequest = {
@@ -1159,6 +1381,11 @@ declare namespace API {
     logisticsNo?: string
   }
 
+  type PresaleStockRequest = {
+    id?: string
+    totalStock?: number
+  }
+
   type PriceBatch = {
     id?: string
     batchName?: string
@@ -1174,6 +1401,7 @@ declare namespace API {
   }
 
   type PriceBatchAddRequest = {
+    id?: string
     batchName?: string
     priceMode?: string
     priceValue?: number
@@ -1197,6 +1425,7 @@ declare namespace API {
   type Product = {
     id?: string
     categoryId?: string
+    merchantId?: string
     name?: string
     coverUrl?: string
     origin?: string
@@ -1274,6 +1503,16 @@ declare namespace API {
     directFlag?: number
   }
 
+  type ProductSafetyStockRequest = {
+    skuId?: string
+    safetyStock?: number
+  }
+
+  type ProductShelfRequest = {
+    id?: string
+    shelfStatus?: number
+  }
+
   type ProductSkuVO = {
     id?: string
     skuName?: string
@@ -1293,6 +1532,37 @@ declare namespace API {
     createTime?: string
     updateTime?: string
     isDelete?: number
+  }
+
+  type ProductStockBatchRequest = {
+    items?: ProductStockUpdateRequest[]
+  }
+
+  type ProductStockUpdateRequest = {
+    skuId?: string
+    stock?: number
+  }
+
+  type ProductUpdateRequest = {
+    categoryId?: string
+    name?: string
+    coverUrl?: string
+    origin?: string
+    spec?: string
+    price?: number
+    grade?: string
+    fruitDiameter?: string
+    netWeight?: string
+    pickTime?: string
+    freshNote?: string
+    detailText?: string
+    priceMode?: string
+    stock?: number
+    hotFlag?: number
+    newFlag?: number
+    directFlag?: number
+    imageUrls?: string[]
+    id?: string
   }
 
   type ProductVO = {
@@ -1377,6 +1647,7 @@ declare namespace API {
     userName?: string
     refundAmount?: number
     refundReason?: string
+    evidenceUrls?: string
     refundStatus?: string
     auditUserId?: string
     auditTime?: string
@@ -1392,6 +1663,16 @@ declare namespace API {
     imageUrls?: string
   }
 
+  type ReviewMerchantQueryRequest = {
+    current?: number
+    pageSize?: number
+    sortField?: string
+    sortOrder?: string
+    productName?: string
+    score?: number
+    replyStatus?: string
+  }
+
   type ReviewQueryRequest = {
     current?: number
     pageSize?: number
@@ -1400,9 +1681,15 @@ declare namespace API {
     productId?: string
   }
 
+  type ReviewReplyRequest = {
+    reviewId?: string
+    content?: string
+  }
+
   type ReviewVO = {
     id?: string
     productId?: string
+    productName?: string
     content?: string
     score?: number
     imageUrls?: string
@@ -1411,11 +1698,167 @@ declare namespace API {
     createTime?: string
   }
 
+  type ScheduleTaskLogQueryRequest = {
+    current?: number
+    pageSize?: number
+    sortField?: string
+    sortOrder?: string
+    taskCode?: string
+    runStatus?: string
+  }
+
+  type ScheduleTaskLogVO = {
+    id?: string
+    taskCode?: string
+    bizId?: string
+    runStatus?: string
+    resultMessage?: string
+    runTime?: string
+    createTime?: string
+  }
+
+  type shipSheetParams = {
+    id: string
+  }
+
+  type TraceBatch = {
+    id?: string
+    productId?: string
+    batchNo?: string
+    originPlace?: string
+    pickDate?: string
+    inspectNote?: string
+    originAreaCode?: string
+    grade?: string
+    plotName?: string
+    batchStatus?: string
+    merchantId?: string
+    auditStatus?: string
+    auditNote?: string
+    createTime?: string
+    updateTime?: string
+    isDelete?: number
+  }
+
+  type TraceBatchAddRequest = {
+    productId?: string
+    batchNo?: string
+    originPlace?: string
+    originAreaCode?: string
+    pickDate?: string
+    grade?: string
+    plotName?: string
+    inspectNote?: string
+  }
+
   type TraceBatchVO = {
     batchNo?: string
     originPlace?: string
     pickDate?: string
     inspectNote?: string
+  }
+
+  type TraceBindRequest = {
+    id?: string
+    batchId?: string
+    skuId?: string
+  }
+
+  type TraceCodeAddRequest = {
+    batchId?: string
+    skuId?: string
+    quantity?: number
+    maxScanCount?: number
+  }
+
+  type TraceCodeQueryRequest = {
+    current?: number
+    pageSize?: number
+    sortField?: string
+    sortOrder?: string
+    traceCode?: string
+    codeStatus?: string
+    batchId?: string
+    skuId?: string
+    segmentId?: string
+    originAreaCode?: string
+  }
+
+  type TraceCodeVO = {
+    id?: string
+    traceCode?: string
+    segmentId?: string
+    batchId?: string
+    skuId?: string
+    originAreaCode?: string
+    codeStatus?: string
+    maxScanCount?: number
+    scanCount?: number
+    chainHash?: string
+  }
+
+  type TraceNodeAddRequest = {
+    traceCodeId?: string
+    nodeType?: string
+    note?: string
+    operateTime?: string
+    evidenceUrl?: string
+    correctSeq?: number
+  }
+
+  type TraceNodeVO = {
+    id?: string
+    seq?: number
+    nodeType?: string
+    nodeName?: string
+    operateTime?: string
+    note?: string
+    evidenceUrl?: string
+  }
+
+  type TraceScanLogVO = {
+    id?: string
+    traceCodeId?: string
+    inputCode?: string
+    result?: string
+    resultReason?: string
+    clientIp?: string
+    scanTime?: string
+  }
+
+  type TraceSegmentVO = {
+    id?: string
+    segmentNo?: string
+    batchId?: string
+    skuId?: string
+    quantity?: number
+    startCode?: string
+    endCode?: string
+    segmentStatus?: string
+  }
+
+  type TraceVerifyRequest = {
+    code?: string
+  }
+
+  type TraceVerifyVO = {
+    result?: string
+    resultReason?: string
+    brokenSeq?: number
+    missing?: string[]
+    orderBroken?: boolean
+    traceCode?: string
+    skuName?: string
+    originAreaName?: string
+    giMark?: boolean
+    scanCount?: number
+    maxScanCount?: number
+    nodes?: TraceNodeVO[]
+  }
+
+  type TraceVoidRequest = {
+    id?: string
+    voidReason?: string
   }
 
   type TradeOrderAdminQueryRequest = {
@@ -1446,6 +1889,7 @@ declare namespace API {
     logisticsNo?: string
     refundStatus?: string
     createTime?: string
+    itemList?: TradeOrderItemVO[]
     userName?: string
     receiverName?: string
     receiverPhone?: string
@@ -1499,6 +1943,7 @@ declare namespace API {
     logisticsNo?: string
     refundStatus?: string
     createTime?: string
+    itemList?: TradeOrderItemVO[]
   }
 
   type UploadFile = {
@@ -1572,64 +2017,7 @@ declare namespace API {
     createTime?: string
   }
 
-  type BaseResponseMerchantVO = {
-    code?: number
-    data?: MerchantVO
-    message?: string
-    traceId?: string
-  }
-
-  type ProductShelfRequest = {
-    id?: string
-    shelfStatus?: number
-  }
-
-  type ProductStockUpdateRequest = {
-    skuId?: string
-    stock?: number
-  }
-
-  type OrderShipRequest = {
-    id?: string
-    logisticsNo?: string
-  }
-
-  type MerchantSkuVO = {
-    id?: string
-    productId?: string
-    productName?: string
-    skuName?: string
-    stock?: number
-    lockedStock?: number
-  }
-
-  type BaseResponseListMerchantSkuVO = {
-    code?: number
-    data?: MerchantSkuVO[]
-    message?: string
-    traceId?: string
-  }
-
-  type ReviewReplyRequest = {
-    reviewId?: string
-    content?: string
-  }
-
-  type TraceBatch = {
-    id?: string
-    productId?: string
-    batchNo?: string
-    originPlace?: string
-    originAreaCode?: string
-    pickDate?: string
-    auditStatus?: string
-    merchantId?: string
-  }
-
-  type BaseResponsePageResultTraceBatch = {
-    code?: number
-    data?: { list?: TraceBatch[]; total?: number }
-    message?: string
-    traceId?: string
+  type verifyByGetParams = {
+    code: string
   }
 }

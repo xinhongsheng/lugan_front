@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { bindPresaleTrace, closePresaleOrder, listAllPresaleOrderVoByPage, shipPresaleOrder } from '@/api/presaleOrderController'
 import { PRESALE_STATUS_MAP } from '@/constants/presale'
 
-const router = useRouter()
 const loading = ref(false)
 const saving = ref(false)
 const open = ref(false)
@@ -127,13 +125,6 @@ onMounted(load)
 
 <template>
   <page-container title="预售订单">
-    <template #extra>
-      <a-space :size="4">
-        <a-button type="link" @click="router.push('/admin/presale')">预售配置</a-button>
-        <a-button type="link" @click="router.push('/admin/presale-task')">关单日志</a-button>
-        <a-button type="link" @click="router.push('/admin/order')">现货订单</a-button>
-      </a-space>
-    </template>
     <a-card :bordered="false" class="block">
       <a-form layout="inline" @finish="search">
         <a-form-item label="单号"><a-input v-model:value="query.orderNo" allow-clear /></a-form-item>

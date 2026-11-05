@@ -11,6 +11,7 @@ import UserRegisterPage from '@/pages/UserRegisterPage.vue'
 import UserResetPage from '@/pages/UserResetPage.vue'
 import UserProfilePage from '@/pages/UserProfilePage.vue'
 import PromotionPage from '@/pages/PromotionPage.vue'
+import AdminLayout from '@/layout/AdminLayout.vue'
 import AdminPage from '@/pages/AdminPage.vue'
 import AdminCatalogPage from '@/pages/AdminCatalogPage.vue'
 import AdminOrderListPage from '@/pages/AdminOrderListPage.vue'
@@ -24,6 +25,7 @@ import AdminPresaleOrderPage from '@/pages/AdminPresaleOrderPage.vue'
 import AdminPresaleTaskLogPage from '@/pages/AdminPresaleTaskLogPage.vue'
 import AdminPaymentFlowPage from '@/pages/AdminPaymentFlowPage.vue'
 import PresalePage from '@/pages/PresalePage.vue'
+import MerchantLayout from '@/layout/MerchantLayout.vue'
 import MerchantApplyPage from '@/pages/MerchantApplyPage.vue'
 import MerchantProductPage from '@/pages/MerchantProductPage.vue'
 import MerchantStockPage from '@/pages/MerchantStockPage.vue'
@@ -98,76 +100,83 @@ const router = createRouter({
       component: UserResetPage,
     },
     {
-      path: '/admin',
-      name: '系统管理',
-      meta: { title: '系统管理', hideInMenu: true },
-      component: AdminPage,
-    },
-    {
-      path: '/admin/catalog',
-      name: '商品类目',
-      meta: { title: '商品类目', hideInMenu: true },
-      component: AdminCatalogPage,
-    },
-    {
-      path: '/admin/order',
-      name: '订单管理',
-      meta: { title: '订单管理', hideInMenu: true },
-      component: AdminOrderListPage,
-    },
-    {
-      path: '/admin/refund',
-      name: '退款审核',
-      meta: { title: '退款审核', hideInMenu: true },
-      component: AdminRefundAuditPage,
-    },
-    {
-      path: '/admin/freight',
-      name: '运费模板',
-      meta: { title: '运费模板', hideInMenu: true },
-      component: AdminFreightListPage,
-    },
-    {
-      path: '/admin/presale',
-      name: '预售配置',
-      meta: { title: '预售配置', hideInMenu: true },
-      component: AdminPresaleActivityPage,
-    },
-    {
       path: '/t/:code',
       name: '溯源验真',
       meta: { title: '溯源验真', hideInMenu: true },
       component: TraceVerifyPage,
     },
     {
-      path: '/admin/trace',
-      name: '溯源管理',
-      meta: { title: '溯源管理', hideInMenu: true },
-      component: AdminTracePage,
-    },
-    {
-      path: '/admin/marketing',
-      name: '营销管理',
-      meta: { title: '营销管理', hideInMenu: true },
-      component: AdminMarketingPage,
-    },
-    {
-      path: '/admin/presale-order',
-      name: '预售订单',
-      meta: { title: '预售订单', hideInMenu: true },
-      component: AdminPresaleOrderPage,
-    },
-    {
-      path: '/admin/presale-task',
-      name: '预售关单日志',
-      meta: { title: '预售关单日志', hideInMenu: true },
-      component: AdminPresaleTaskLogPage,
-    },
-    {
-      path: '/admin/payment',
-      name: '支付流水',
-      meta: { title: '支付流水', hideInMenu: true },
-      component: AdminPaymentFlowPage,
+      path: '/admin',
+      component: AdminLayout,
+      meta: { title: '管理后台', hideInMenu: true },
+      children: [
+        {
+          path: '',
+          name: '系统管理',
+          meta: { title: '系统管理', hideInMenu: true },
+          component: AdminPage,
+        },
+        {
+          path: 'catalog',
+          name: '商品类目',
+          meta: { title: '商品类目', hideInMenu: true },
+          component: AdminCatalogPage,
+        },
+        {
+          path: 'order',
+          name: '订单管理',
+          meta: { title: '订单管理', hideInMenu: true },
+          component: AdminOrderListPage,
+        },
+        {
+          path: 'refund',
+          name: '退款审核',
+          meta: { title: '退款审核', hideInMenu: true },
+          component: AdminRefundAuditPage,
+        },
+        {
+          path: 'freight',
+          name: '运费模板',
+          meta: { title: '运费模板', hideInMenu: true },
+          component: AdminFreightListPage,
+        },
+        {
+          path: 'presale',
+          name: '预售配置',
+          meta: { title: '预售配置', hideInMenu: true },
+          component: AdminPresaleActivityPage,
+        },
+        {
+          path: 'trace',
+          name: '溯源管理',
+          meta: { title: '溯源管理', hideInMenu: true },
+          component: AdminTracePage,
+        },
+        {
+          path: 'marketing',
+          name: '营销管理',
+          meta: { title: '营销管理', hideInMenu: true },
+          component: AdminMarketingPage,
+        },
+        {
+          path: 'presale-order',
+          name: '预售订单',
+          meta: { title: '预售订单', hideInMenu: true },
+          component: AdminPresaleOrderPage,
+        },
+        {
+          path: 'presale-task',
+          name: '预售关单日志',
+          meta: { title: '预售关单日志', hideInMenu: true },
+          component: AdminPresaleTaskLogPage,
+        },
+        {
+          path: 'payment',
+          name: '支付流水',
+          meta: { title: '支付流水', hideInMenu: true },
+          component: AdminPaymentFlowPage,
+        },
+      ],
     },
     {
       path: '/presale',
@@ -188,58 +197,66 @@ const router = createRouter({
       component: UserProfilePage,
     },
     {
-      path: '/merchant/apply',
-      name: '入驻资料',
-      meta: { title: '入驻资料' },
-      component: MerchantApplyPage,
-    },
-    {
-      path: '/merchant/product',
-      name: '商家商品',
-      meta: { title: '商家商品' },
-      component: MerchantProductPage,
-    },
-    {
-      path: '/merchant/stock',
-      name: '现货库存',
-      meta: { title: '现货库存' },
-      component: MerchantStockPage,
-    },
-    {
-      path: '/merchant/order',
-      name: '商家订单',
-      meta: { title: '商家订单' },
-      component: MerchantOrderPage,
-    },
-    {
-      path: '/merchant/refund',
-      name: '退款处理',
-      meta: { title: '退款处理' },
-      component: MerchantRefundPage,
-    },
-    {
-      path: '/merchant/stat',
-      name: '经营统计',
-      meta: { title: '经营统计' },
-      component: MerchantStatPage,
-    },
-    {
-      path: '/merchant/review',
-      name: '评价回复',
-      meta: { title: '评价回复' },
-      component: MerchantReviewPage,
-    },
-    {
-      path: '/merchant/trace',
-      name: '溯源建档',
-      meta: { title: '溯源建档' },
-      component: MerchantTracePage,
-    },
-    {
-      path: '/merchant/presale',
-      name: '预售供货',
-      meta: { title: '预售供货' },
-      component: MerchantPresalePage,
+      path: '/merchant',
+      component: MerchantLayout,
+      meta: { title: '商家后台', hideInMenu: true },
+      redirect: '/merchant/apply',
+      children: [
+        {
+          path: 'apply',
+          name: '入驻资料',
+          meta: { title: '入驻资料', hideInMenu: true },
+          component: MerchantApplyPage,
+        },
+        {
+          path: 'product',
+          name: '商家商品',
+          meta: { title: '商品管理', hideInMenu: true },
+          component: MerchantProductPage,
+        },
+        {
+          path: 'stock',
+          name: '现货库存',
+          meta: { title: '现货库存', hideInMenu: true },
+          component: MerchantStockPage,
+        },
+        {
+          path: 'order',
+          name: '商家订单',
+          meta: { title: '现货订单', hideInMenu: true },
+          component: MerchantOrderPage,
+        },
+        {
+          path: 'refund',
+          name: '退款处理',
+          meta: { title: '退款处理', hideInMenu: true },
+          component: MerchantRefundPage,
+        },
+        {
+          path: 'stat',
+          name: '经营统计',
+          meta: { title: '经营统计', hideInMenu: true },
+          component: MerchantStatPage,
+        },
+        {
+          path: 'review',
+          name: '评价回复',
+          meta: { title: '评价回复', hideInMenu: true },
+          component: MerchantReviewPage,
+        },
+        {
+          path: 'trace',
+          name: '溯源建档',
+          meta: { title: '溯源建档', hideInMenu: true },
+          component: MerchantTracePage,
+        },
+        {
+          path: 'presale',
+          name: '预售供货',
+          meta: { title: '预售供货', hideInMenu: true },
+          component: MerchantPresalePage,
+        },
+      ],
     },
   ],
 })

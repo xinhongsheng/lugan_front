@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { listScheduleTaskLogVoByPage } from '@/api/scheduleTaskLogController'
 import { TASK_STATUS_MAP } from '@/constants/presale'
 
-const router = useRouter()
 const loading = ref(false)
 const rows = ref<API.ScheduleTaskLogVO[]>([])
 const total = ref(0)
@@ -63,9 +61,6 @@ onMounted(load)
 
 <template>
   <page-container title="预售关单日志">
-    <template #extra>
-      <a-button type="link" @click="router.push('/admin/presale-order')">预售订单</a-button>
-    </template>
     <a-card :bordered="false" class="block">
       <a-form layout="inline" @finish="search">
         <a-form-item label="任务">

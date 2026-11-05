@@ -41,6 +41,14 @@ export async function listMerchantByPage(
   })
 }
 
+/** 此处后端没有提供注释 GET /merchant/my */
+export async function getMyMerchant(options?: { [key: string]: any }) {
+  return request<API.BaseResponseMerchantVO>('/merchant/my', {
+    method: 'GET',
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /merchant/shop/status */
 export async function updateShopStatus(body: API.Merchant, options?: { [key: string]: any }) {
   return request<API.BaseResponseBoolean>('/merchant/shop/status', {
@@ -49,14 +57,6 @@ export async function updateShopStatus(body: API.Merchant, options?: { [key: str
       'Content-Type': 'application/json',
     },
     data: body,
-    ...(options || {}),
-  })
-}
-
-/** 此处后端没有提供注释 GET /merchant/my */
-export async function getMyMerchant(options?: { [key: string]: any }) {
-  return request<API.BaseResponseMerchantVO>('/merchant/my', {
-    method: 'GET',
     ...(options || {}),
   })
 }

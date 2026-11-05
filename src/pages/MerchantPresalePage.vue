@@ -3,8 +3,6 @@ import { onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { adjustPresaleStock, listMerchantPresaleOrder, listMyPresale, shipMerchantPresale } from '@/api/merchantPortalController'
 import MerchantGate from '@/components/MerchantGate.vue'
-import MerchantNav from '@/components/MerchantNav.vue'
-
 const activities = ref<API.PresaleActivityVO[]>([])
 const orders = ref<API.PresaleOrderVO[]>([])
 const stocks = ref<Record<string, number>>({})
@@ -62,7 +60,6 @@ onMounted(load)
 <template>
   <div id="merchant-presale-page">
     <MerchantGate>
-      <MerchantNav />
       <a-card title="预售限量">
         <a-table :data-source="activities" :pagination="false" row-key="id">
           <a-table-column title="标题" data-index="title" />
@@ -91,10 +88,3 @@ onMounted(load)
     </MerchantGate>
   </div>
 </template>
-
-<style scoped>
-#merchant-presale-page {
-  max-width: 1080px;
-  margin: 24px auto;
-}
-</style>
