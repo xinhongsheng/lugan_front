@@ -72,3 +72,15 @@ export async function updateShopStatus(body: API.Merchant, options?: { [key: str
     ...(options || {}),
   })
 }
+
+/** 此处后端没有提供注释 POST /merchant/upload/license */
+export async function uploadMerchantLicense(body: {}, options?: { [key: string]: any }) {
+  return request<API.BaseResponseString>('/merchant/upload/license', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}

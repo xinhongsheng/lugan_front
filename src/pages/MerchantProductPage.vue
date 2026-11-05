@@ -145,7 +145,9 @@ async function onPickCover(event: Event) {
   if (!file) {
     return
   }
-  const response = await uploadCover(file)
+  const uploadForm = new FormData()
+  uploadForm.append('file', file)
+  const response = await uploadCover({}, { data: uploadForm, headers: { 'Content-Type': 'multipart/form-data' } })
   if (response.data.code !== 0 || !response.data.data) {
     message.error(response.data.message || '图片上传失败')
     return
