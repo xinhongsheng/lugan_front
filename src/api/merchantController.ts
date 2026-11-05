@@ -49,9 +49,9 @@ export async function getMyMerchant(options?: { [key: string]: any }) {
   })
 }
 
-/** 此处后端没有提供注释 POST /merchant/shop/status */
-export async function updateShopStatus(body: API.Merchant, options?: { [key: string]: any }) {
-  return request<API.BaseResponseBoolean>('/merchant/shop/status', {
+/** 此处后端没有提供注释 POST /merchant/profile/update */
+export async function updateProfile(body: API.Merchant, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/merchant/profile/update', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -61,9 +61,9 @@ export async function updateShopStatus(body: API.Merchant, options?: { [key: str
   })
 }
 
-/** 此处后端没有提供注释 POST /merchant/update */
-export async function updateMerchant(body: API.Merchant, options?: { [key: string]: any }) {
-  return request<API.BaseResponseBoolean>('/merchant/update', {
+/** 此处后端没有提供注释 POST /merchant/shop/status */
+export async function updateShopStatus(body: API.Merchant, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/merchant/shop/status', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
