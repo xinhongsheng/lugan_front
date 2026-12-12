@@ -21,6 +21,7 @@ import AdminPresaleActivityPage from '@/pages/AdminPresaleActivityPage.vue'
 import AdminMarketingPage from '@/pages/AdminMarketingPage.vue'
 import AdminTracePage from '@/pages/AdminTracePage.vue'
 import TraceVerifyPage from '@/pages/TraceVerifyPage.vue'
+import TracePage from '@/pages/TracePage.vue'
 import AdminPresaleOrderPage from '@/pages/AdminPresaleOrderPage.vue'
 import AdminPresaleTaskLogPage from '@/pages/AdminPresaleTaskLogPage.vue'
 import AdminPaymentFlowPage from '@/pages/AdminPaymentFlowPage.vue'
@@ -35,6 +36,11 @@ import MerchantStatPage from '@/pages/MerchantStatPage.vue'
 import MerchantReviewPage from '@/pages/MerchantReviewPage.vue'
 import MerchantTracePage from '@/pages/MerchantTracePage.vue'
 import MerchantPresalePage from '@/pages/MerchantPresalePage.vue'
+import MerchantStoryPage from '@/pages/MerchantStoryPage.vue'
+import FarmerProfilePage from '@/pages/FarmerProfilePage.vue'
+import TopicPage from '@/pages/TopicPage.vue'
+import AdminArticleAuditPage from '@/pages/AdminArticleAuditPage.vue'
+import AdminTopicPage from '@/pages/AdminTopicPage.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -98,6 +104,12 @@ const router = createRouter({
       name: '找回密码',
       meta: { title: '找回密码', hideInMenu: true },
       component: UserResetPage,
+    },
+    {
+      path: '/trace',
+      name: '一果一码验真',
+      meta: { title: '一果一码验真', hideInMenu: true },
+      component: TracePage,
     },
     {
       path: '/t/:code',
@@ -176,6 +188,18 @@ const router = createRouter({
           meta: { title: '支付流水', hideInMenu: true },
           component: AdminPaymentFlowPage,
         },
+        {
+          path: 'article',
+          name: '内容审核',
+          meta: { title: '内容审核', hideInMenu: true },
+          component: AdminArticleAuditPage,
+        },
+        {
+          path: 'topic',
+          name: '采摘季专题',
+          meta: { title: '采摘季专题', hideInMenu: true },
+          component: AdminTopicPage,
+        },
       ],
     },
     {
@@ -189,6 +213,18 @@ const router = createRouter({
       name: '营销活动',
       meta: { title: '营销活动', hideInMenu: true },
       component: PromotionPage,
+    },
+    {
+      path: '/farmer/profile',
+      name: '农户主页',
+      meta: { title: '农户主页', hideInMenu: true },
+      component: FarmerProfilePage,
+    },
+    {
+      path: '/topic',
+      name: '采摘季专题',
+      meta: { title: '采摘季专题', hideInMenu: true },
+      component: TopicPage,
     },
     {
       path: '/user/profile',
@@ -255,6 +291,12 @@ const router = createRouter({
           name: '预售供货',
           meta: { title: '预售供货', hideInMenu: true },
           component: MerchantPresalePage,
+        },
+        {
+          path: 'story',
+          name: '农户故事',
+          meta: { title: '农户故事', hideInMenu: true },
+          component: MerchantStoryPage,
         },
       ],
     },
