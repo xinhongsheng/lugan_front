@@ -3,8 +3,10 @@ import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { getTopicVoById } from '@/api/topicController'
+import { ARTICLE_TYPE_KNOWLEDGE } from '@/constants/article'
 import { fileUrl } from '@/utils/fileUrl'
 import { goBack } from '@/utils/goBack'
+import { dayText } from '@/utils/merchantFormat'
 
 const route = useRoute()
 const router = useRouter()
@@ -12,18 +14,11 @@ const loading = ref(false)
 const missing = ref(false)
 const topic = ref<API.TopicVO>({})
 
-function shortDate(value?: string) {
-  if (!value) {
-    return ''
-  }
-  return value.slice(0, 10)
-}
-
 function openArticle(id?: string) {
   if (!id) {
     return
   }
-  router.push({ path: '/article/detail', query: { id, type: 'knowledge' } })
+  router.push({ path: '/article/detail', query: { id, type: ARTICLE_TYPE_KNOWLEDGE } })
 }
 
 function openPresale() {
@@ -89,7 +84,7 @@ watch(() => route.query.id, load, { immediate: true })
             <li v-for="item in topic.batchList" :key="item.id">
               <button type="button" @click="openPresale">
                 <b>{{ item.title || item.batchCode || '—' }}</b>
-                <span>开摘 {{ shortDate(item.openPickDate) }} · 剩余 {{ item.remainStock ?? 0 }} 份</span>
+                <span>开摘 {{ dayText(item.openPickDate) }} · 剩余 {{ item.remainStock ?? 0 }} 份</span>
               </button>
             </li>
           </ul>

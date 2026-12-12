@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import request from '@/request'
 import { fileUrl } from '@/utils/fileUrl'
 import { TRACE_NODE_MAP, TRACE_REASON_MAP, TRACE_RESULT_MAP } from '@/constants/trace'
+import { goBack } from '@/utils/goBack'
 
 type NodeRow = {
   seq?: number
@@ -26,9 +27,11 @@ type VerifyData = {
   scanCount?: number
   maxScanCount?: number
   nodes?: NodeRow[]
+  relatedArticles?: API.ArticleVO[]
 }
 
 const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
 const data = ref<VerifyData>({})
 const code = computed(() => String(route.params.code || ''))
@@ -38,6 +41,13 @@ const reason = computed(() => TRACE_REASON_MAP[data.value.resultReason || ''] ||
 
 function nodeLabel(code: string) {
   return TRACE_NODE_MAP[code as keyof typeof TRACE_NODE_MAP] || code
+}
+
+function openArticle(id?: string) {
+  if (!id) {
+    return
+  }
+  router.push({ path: '/article/detail', query: { id, type: 'knowledge' } })
 }
 
 async function load() {
@@ -62,6 +72,7 @@ watch(code, load)
 
 <template>
   <div id="trace-verify" class="page">
+    <button type="button" class="back" @click="goBack(router, '/trace')">返回上一层</button>
     <header v-if="data.giMark" class="mark">
       <span>国家地理标志</span>
       <strong>永春芦柑</strong>
@@ -87,6 +98,17 @@ watch(code, load)
         </li>
       </ol>
     </a-card>
+
+    <a-card v-if="data.relatedArticles?.length" title="相关产地内容" :bordered="false" class="related">
+      <ul>
+        <li v-for="item in data.relatedArticles" :key="item.id">
+          <button type="button" @click="openArticle(item.id)">
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.merchantName || item.areaName || '' }}</span>
+          </button>
+        </li>
+      </ul>
+    </a-card>
   </div>
 </template>
 
@@ -95,6 +117,16 @@ watch(code, load)
   max-width: 720px;
   margin: 24px auto;
   padding: 0 16px 48px;
+}
+
+.back {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.55);
+  font: inherit;
+  cursor: pointer;
 }
 
 .mark {
@@ -150,5 +182,44 @@ h1 {
   display: block;
   max-width: 240px;
   margin-top: 8px;
+}
+
+.related {
+  margin-top: 16px;
+}
+
+.related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related li + li {
+  border-top: 1px dashed #f0f0f0;
+}
+
+.related button {
+  display: grid;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.related strong {
+  color: rgba(0, 0, 0, 0.75);
+  font-size: 15px;
+}
+
+.related span {
+  margin-top: 4px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 13px;
+}
+
+.related button:hover strong {
+  color: #e8870a;
 }
 </style>
