@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, h, reactive, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { clearMenuItem, getMenuData } from '@ant-design-vue/pro-layout'
 import { getLoginUser } from '@/api/userController'
 import { HOME_ART } from '@/constants/homeArt'
@@ -35,20 +35,22 @@ const isFlush = computed(
     route.path.startsWith('/admin') ||
     route.path.startsWith('/merchant'),
 )
-const isCart = computed(() => route.path === '/cart')
+const SHOP_NAV = [
+  { path: '/', label: '首页' },
+  { path: '/presale', label: '采摘预售' },
+  { path: '/promotion', label: '团购批发' },
+  { path: '/cart', label: '购物车' },
+]
+
+function navOn(path: string) {
+  if (path === '/') {
+    return route.path === '/'
+  }
+  return route.path === path || route.path.startsWith(`${path}/`)
+}
 
 function avatarSrc(path?: string) {
   return fileUrl(path)
-}
-
-function renderMallBrand() {
-  return h(RouterLink, { to: '/', class: 'mall-brand' }, () => [
-    h('img', { class: 'mall-mark', src: HOME_ART.logo, alt: '' }),
-    h('span', null, [
-      h('strong', null, '泉州永春芦柑营销平台'),
-      h('small', null, '永春芦柑 · 产地直供 · 助农兴农'),
-    ]),
-  ])
 }
 
 function avatarText(user: API.UserVO) {
@@ -56,7 +58,7 @@ function avatarText(user: API.UserVO) {
 }
 
 const layoutConf = reactive({
-  title: '永春芦柑营销',
+  title: '',
   logo: LOGO,
   layout: 'top' as const,
   navTheme: 'light' as const,
@@ -64,6 +66,7 @@ const layoutConf = reactive({
   contentWidth: 'Fluid' as const,
   fixedHeader: true,
   fixSiderbar: false,
+  headerHeight: 64,
   menuData,
 })
 
@@ -90,34 +93,43 @@ watch(
 </script>
 
 <template>
-  <div id="site-shell" class="site-shell" :class="{ 'is-flush': isFlush, 'is-cart': isCart }">
+  <div id="site-shell" class="site-shell" :class="{ 'is-flush': isFlush }">
     <pro-layout
       v-bind="layoutConf"
       v-model:collapsed="collapsed"
       v-model:selected-keys="selectedKeys"
       v-model:open-keys="openKeys"
-      :menu-header-render="isCart ? renderMallBrand : undefined"
+      :menu-render="false"
+      :collapsed-button-render="false"
       :locale="false"
     >
-      <template v-if="isCart" #menuHeaderRender>
-        <router-link to="/" class="mall-brand">
-          <img class="mall-mark" :src="HOME_ART.logo" alt="" />
-          <span>
-            <strong>泉州永春芦柑营销平台</strong>
-            <small>永春芦柑 · 产地直供 · 助农兴农</small>
-          </span>
-        </router-link>
-      </template>
-      <template #rightContentRender>
-        <router-link v-if="loginUser" to="/user/profile" class="avatar-link" title="个人中心">
-          <a-avatar :size="32" shape="square" :src="avatarSrc(loginUser.userAvatar)">
-            {{ avatarText(loginUser) }}
-          </a-avatar>
-        </router-link>
-        <div v-else-if="ready" class="account">
-          <router-link to="/user/login">登录</router-link>
-          <router-link to="/user/register" class="register">注册</router-link>
-        </div>
+      <template #headerRender>
+        <header class="mall-top">
+          <div class="mall-top-inner">
+            <router-link to="/" class="mall-brand">
+              <img class="mall-mark" :src="HOME_ART.logo" alt="" />
+              <span>
+                <strong>泉州永春芦柑营销平台</strong>
+                <small>永春芦柑 · 产地直供 · 助农兴农</small>
+              </span>
+            </router-link>
+            <nav class="shop-nav" aria-label="商城导航">
+              <router-link v-for="item in SHOP_NAV" :key="item.path" :to="item.path" :class="{ on: navOn(item.path) }">
+                {{ item.label }}
+              </router-link>
+            </nav>
+            <router-link v-if="loginUser" to="/user/profile" class="avatar-link" title="个人中心">
+              <a-avatar :size="32" :src="avatarSrc(loginUser.userAvatar)">
+                {{ avatarText(loginUser) }}
+              </a-avatar>
+              <span>{{ loginUser.userName || loginUser.userAccount }}</span>
+            </router-link>
+            <div v-else-if="ready" class="account">
+              <router-link to="/user/login">登录</router-link>
+              <router-link to="/user/register">注册</router-link>
+            </div>
+          </div>
+        </header>
       </template>
       <div class="page-shell" :class="{ flush: isFlush }">
         <router-view />
@@ -133,33 +145,78 @@ watch(
 </template>
 
 <style scoped>
+.mall-top {
+  height: 64px;
+  background: #fff;
+  border-bottom: 1px solid var(--field-2);
+  line-height: 1.2;
+}
+
+.mall-top-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--content-max);
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+}
+
 .account {
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 16px;
-  margin-right: 12px;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .account a {
   color: var(--ink);
   font-size: 14px;
   font-weight: 500;
+  text-decoration: none;
 }
 
-.account .register {
-  padding: 6px 12px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-radius: var(--radius);
-  text-decoration: none;
+.account a:hover {
+  color: #e8870a;
 }
 
 .avatar-link {
   display: inline-flex;
-  margin-right: 8px;
-  line-height: 0;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.shop-nav {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 4px;
+  min-width: 0;
+}
+
+.shop-nav a {
+  padding: 6px 12px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shop-nav a.on {
+  color: #e8870a;
+  font-weight: 600;
+}
+
+.shop-nav a:hover {
+  color: #e8870a;
 }
 
 .page-shell {
@@ -212,61 +269,74 @@ watch(
   padding-right: var(--page-gutter) !important;
 }
 
-.site-shell .ant-pro-top-nav-header-logo h1 {
-  color: var(--ink) !important;
-  font-family: var(--font) !important;
-  font-size: 15px !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.03em;
-}
-
-.site-shell.is-cart .ant-pro-top-nav-header,
-.site-shell.is-cart .ant-pro-global-header {
-  height: 72px !important;
+.site-shell .ant-layout-header,
+.site-shell .ant-pro-global-header,
+.site-shell .ant-pro-top-nav-header {
+  height: 64px !important;
   line-height: normal !important;
 }
 
-.site-shell.is-cart .mall-brand {
+.site-shell .ant-pro-global-header-collapsed-button,
+.site-shell .ant-pro-top-nav-header-menu,
+.site-shell .ant-menu-horizontal {
+  display: none !important;
+}
+
+.site-shell .ant-pro-global-header-logo,
+.site-shell .ant-pro-top-nav-header-logo {
+  width: auto !important;
+  min-width: 240px !important;
+  overflow: visible !important;
+}
+
+.site-shell .mall-brand {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 10px;
-  min-width: 0;
   line-height: 1.2;
   color: #e8870a;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.site-shell.is-cart .mall-mark {
+.site-shell .mall-mark {
   display: block;
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
 }
 
-.site-shell.is-cart .mall-brand strong,
-.site-shell.is-cart .mall-brand small {
+.site-shell .mall-brand strong,
+.site-shell .mall-brand small {
   display: block;
 }
 
-.site-shell.is-cart .mall-brand strong {
+.site-shell .mall-brand strong {
   color: #e8870a;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.03em;
 }
 
-.site-shell.is-cart .mall-brand small {
+.site-shell .mall-brand small {
   margin-top: 2px;
-  color: #b0b0b0;
+  color: #8a8a8a;
   font-size: 12px;
   font-weight: 400;
   line-height: 1.3;
 }
 
-.site-shell.is-cart .ant-pro-top-nav-header-logo,
-.site-shell.is-cart .ant-pro-global-header-logo {
-  min-width: 280px;
+@media (max-width: 760px) {
+  .shop-nav,
+  .mall-brand small {
+    display: none;
+  }
+
+  .mall-brand strong {
+    font-size: 15px;
+  }
 }
 
 .site-shell .ant-menu-horizontal {
