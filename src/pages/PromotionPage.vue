@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { claimCoupon, listCouponVoByPage } from '@/api/userCouponController'
 import {
@@ -12,11 +12,16 @@ import {
   wholesale,
 } from '@/api/promotionController'
 import { getMemberVo, redeemPoint } from '@/api/memberController'
+import { listProductVoByPage } from '@/api/productController'
 import { HOME_ART } from '@/constants/homeArt'
+import { fileUrl } from '@/utils/fileUrl'
+import { goBack } from '@/utils/goBack'
 
 const route = useRoute()
+const router = useRouter()
 const coupons = ref<API.CouponVO[]>([])
 const activities = ref<API.PromotionActivityVO[]>([])
+const products = ref<API.ProductVO[]>([])
 const teams = ref<API.GroupTeamVO[]>([])
 const member = ref<API.MemberVO>({})
 const points = ref(100)
@@ -41,16 +46,35 @@ function artOf(type?: string) {
   return HOME_ART.gift
 }
 
+function coverOf(item: API.PromotionActivityVO) {
+  const name = item.productName || ''
+  const hit = products.value.find((product) => {
+    const productName = product.name || ''
+    if (!productName) {
+      return false
+    }
+    if (name.includes(productName)) {
+      return true
+    }
+    const head = productName.split('（')[0].trim()
+    return head.length >= 4 && name.includes(head)
+  })
+  return fileUrl(hit?.coverUrl) || artOf(item.activityType)
+}
+
 async function load() {
   const page = { current: 1, pageSize: 20 }
-  const [couponRes, activityRes, teamRes, memberRes] = await Promise.all([
-    listCouponVoByPage(page),
-    listPromotionVoByPage(page),
-    listOpenGroupVo(page),
-    getMemberVo(),
+  const quiet = { skipAuthRedirect: true }
+  const [couponRes, activityRes, teamRes, memberRes, productRes] = await Promise.all([
+    listCouponVoByPage(page, quiet),
+    listPromotionVoByPage(page, quiet),
+    listOpenGroupVo(page, quiet),
+    getMemberVo(quiet),
+    listProductVoByPage({ current: 1, pageSize: 20 }, quiet),
   ])
   coupons.value = couponRes.data.data?.list ?? []
   activities.value = activityRes.data.data?.list ?? []
+  products.value = productRes.data.data?.list ?? []
   teams.value = teamRes.data.data?.list ?? []
   member.value = memberRes.data.data ?? {}
 }
@@ -127,10 +151,13 @@ onMounted(async () => {
   <div id="promotion-page">
     <header class="mast">
       <div class="rail">
-        <router-link to="/" class="brand">
-          <img :src="HOME_ART.logo" alt="" />
-          <strong>营销活动</strong>
-        </router-link>
+        <div class="mast-side">
+          <button type="button" class="back" @click="goBack(router, '/')">返回上一层</button>
+          <router-link to="/" class="brand">
+            <img :src="HOME_ART.logo" alt="" />
+            <strong>营销活动</strong>
+          </router-link>
+        </div>
         <router-link to="/user/profile">个人中心</router-link>
       </div>
     </header>
@@ -169,7 +196,7 @@ onMounted(async () => {
         <h2>限时特惠与团购批发</h2>
         <div class="goods">
           <article v-for="item in activities" :key="item.id" class="good">
-            <img :src="artOf(item.activityType)" :alt="item.productName" />
+            <img :src="coverOf(item)" :alt="item.productName" />
             <h3>{{ item.activityName }}</h3>
             <p>{{ item.productName }}</p>
             <p class="price">¥{{ item.salePrice }} <s>¥{{ item.originPrice }}</s></p>
@@ -228,6 +255,22 @@ onMounted(async () => {
   justify-content: space-between;
   gap: 12px;
   min-height: 64px;
+}
+
+.mast-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+}
+
+.back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font: inherit;
+  cursor: pointer;
 }
 
 .brand {
@@ -338,8 +381,8 @@ button:disabled {
 
 .good img {
   width: 100%;
-  height: 120px;
-  object-fit: contain;
+  height: 140px;
+  object-fit: cover;
   background: #f6f1ea;
   border-radius: 6px;
 }
