@@ -87,6 +87,8 @@ declare namespace API {
     createTime?: string
     batchList?: TraceBatchVO[]
     productList?: ProductVO[]
+    batchSoldOut?: boolean
+    batchTip?: string
   }
 
   type ArticleQueryRequest = {
@@ -100,6 +102,7 @@ declare namespace API {
     areaCode?: string
     batchId?: string
     auditStatus?: string
+    pickSeason?: string
   }
 
   type ArticleVO = {
@@ -468,13 +471,6 @@ declare namespace API {
     traceId?: string
   }
 
-  type BaseResponsePageResultTopic = {
-    code?: number
-    data?: PageResultTopic
-    message?: string
-    traceId?: string
-  }
-
   type BaseResponsePageResultTopicVO = {
     code?: number
     data?: PageResultTopicVO
@@ -822,11 +818,15 @@ declare namespace API {
     id: string
   }
 
-  type getFarmerProfileParams = {
+  type getFarmerProfileVOByIdParams = {
     merchantId: string
   }
 
   type getGroupVOParams = {
+    id: string
+  }
+
+  type getMyArticleVOByIdParams = {
     id: string
   }
 
@@ -1269,11 +1269,6 @@ declare namespace API {
 
   type PageResultScheduleTaskLogVO = {
     list?: ScheduleTaskLogVO[]
-    total?: string
-  }
-
-  type PageResultTopic = {
-    list?: Topic[]
     total?: string
   }
 
@@ -1848,6 +1843,9 @@ declare namespace API {
     coverUrl?: string
     summary?: string
     sort?: number
+    publishStatus?: number
+    articleIds?: string
+    batchIds?: string
     createTime?: string
     articleList?: ArticleVO[]
     batchList?: PresaleActivityVO[]

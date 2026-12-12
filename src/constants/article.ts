@@ -23,3 +23,34 @@ export const ARTICLE_TYPE_COLOR_MAP: Record<(typeof ARTICLE_TYPE_ENUM)[number], 
   knowledge: 'cyan',
   story: 'purple',
 }
+
+export const ARTICLE_TYPE_NOTICE = 'notice' as const
+
+export const ARTICLE_TYPE_NEWS = 'news' as const
+
+export const ARTICLE_TYPE_ORIGIN = 'origin' as const
+
+export const ARTICLE_TYPE_KNOWLEDGE = 'knowledge' as const
+
+export const ARTICLE_TYPE_STORY = 'story' as const
+
+export const PUBLISH_STATUS_ENUM = [0, 1] as const
+
+export const PUBLISH_STATUS_MAP: Record<(typeof PUBLISH_STATUS_ENUM)[number], string> = {
+  0: '草稿',
+  1: '已发布',
+}
+
+export const PUBLISH_STATUS_OPTIONS = [
+  { label: '已发布', value: 1 },
+  { label: '草稿', value: 0 },
+]
+
+export const PUBLISH_STATUS_COLOR_MAP: Record<(typeof PUBLISH_STATUS_ENUM)[number], string> = {
+  0: 'default',
+  1: 'green',
+}
+
+export const PUBLISH_STATUS_OFF = 0
+
+export const PUBLISH_STATUS_ON = 1

@@ -2,11 +2,18 @@
 import { onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { addTopic, deleteTopic, listTopicByPage, updateTopic } from '@/api/topicController'
+import {
+  PUBLISH_STATUS_MAP,
+  PUBLISH_STATUS_OFF,
+  PUBLISH_STATUS_ON,
+  PUBLISH_STATUS_OPTIONS,
+} from '@/constants/article'
+import { minuteText } from '@/utils/merchantFormat'
 
-const rows = ref<API.Topic[]>([])
+const rows = ref<API.TopicVO[]>([])
 const loading = ref(false)
 const total = ref(0)
-const current = ref(1)
+const page = reactive({ current: 1, pageSize: 20 })
 const editOpen = ref(false)
 const saving = ref(false)
 
@@ -26,19 +33,12 @@ const form = reactive({
   publishStatus: 0,
 })
 
-function shortTime(value?: string) {
-  if (!value) {
-    return ''
-  }
-  return value.slice(0, 16)
-}
-
 async function load() {
   loading.value = true
   try {
     const response = await listTopicByPage({
-      current: current.value,
-      pageSize: 20,
+      current: page.current,
+      pageSize: page.pageSize,
       keyword: query.keyword || undefined,
       publishStatus: query.publishStatus !== '' ? query.publishStatus : undefined,
     })
@@ -56,7 +56,7 @@ async function load() {
 }
 
 function search() {
-  current.value = 1
+  page.current = 1
   load()
 }
 
@@ -66,8 +66,8 @@ function resetQuery() {
   search()
 }
 
-function onTableChange(page: { current?: number }) {
-  current.value = page.current || 1
+function onTableChange(pagination: { current?: number }) {
+  page.current = pagination.current || 1
   load()
 }
 
@@ -85,7 +85,7 @@ function openCreate() {
   editOpen.value = true
 }
 
-function openEdit(row: API.Topic) {
+function openEdit(row: API.TopicVO) {
   Object.assign(form, {
     id: row.id || '',
     title: row.title || '',
@@ -94,7 +94,7 @@ function openEdit(row: API.Topic) {
     articleIds: row.articleIds || '',
     batchIds: row.batchIds || '',
     sort: Number(row.sort || 0),
-    publishStatus: Number(row.publishStatus || 0),
+    publishStatus: Number(row.publishStatus ?? 0),
   })
   editOpen.value = true
 }
@@ -129,7 +129,7 @@ async function submit() {
   }
 }
 
-async function removeRow(row: API.Topic) {
+async function removeRow(row: API.TopicVO) {
   if (!row.id) {
     return
   }
@@ -154,8 +154,9 @@ onMounted(load)
         </a-form-item>
         <a-form-item label="发布">
           <a-select v-model:value="query.publishStatus" allow-clear placeholder="全部" style="width: 110px">
-            <a-select-option :value="1">已发布</a-select-option>
-            <a-select-option :value="0">草稿</a-select-option>
+            <a-select-option v-for="item in PUBLISH_STATUS_OPTIONS" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item>
@@ -183,17 +184,17 @@ onMounted(load)
         row-key="id"
         size="middle"
         table-layout="fixed"
-        :pagination="{ current, pageSize: 20, total, showTotal: (count: number) => `共 ${count} 条` }"
+        :pagination="{ current: page.current, pageSize: page.pageSize, total, showTotal: (count: number) => `共 ${count} 条` }"
         @change="onTableChange"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'publishStatus'">
             <a-tag :color="record.publishStatus === 1 ? 'green' : 'default'">
-              {{ record.publishStatus === 1 ? '已发布' : '草稿' }}
+              {{ PUBLISH_STATUS_MAP[record.publishStatus as 0 | 1] }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'createTime'">
-            {{ shortTime(record.createTime) }}
+            {{ minuteText(record.createTime) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space :size="0">
@@ -229,8 +230,8 @@ onMounted(load)
         </a-form-item>
         <a-form-item label="发布状态">
           <a-radio-group v-model:value="form.publishStatus">
-            <a-radio :value="1">发布</a-radio>
-            <a-radio :value="0">草稿</a-radio>
+            <a-radio :value="PUBLISH_STATUS_ON">发布</a-radio>
+            <a-radio :value="PUBLISH_STATUS_OFF">草稿</a-radio>
           </a-radio-group>
         </a-form-item>
       </a-form>

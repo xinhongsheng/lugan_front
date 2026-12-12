@@ -46,7 +46,7 @@ export async function listTopicByPage(
   body: API.AdminQueryRequest,
   options?: { [key: string]: any }
 ) {
-  return request<API.BaseResponsePageResultTopic>('/topic/list/page/vo', {
+  return request<API.BaseResponsePageResultTopicVO>('/topic/list/page/vo', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

@@ -7,6 +7,7 @@ import {
   updateProfile,
   uploadMerchantLicense,
 } from '@/api/merchantController'
+import { AREA_ENUM, AREA_OPTIONS } from '@/constants/area'
 import { AUDIT_STATUS_MAP } from '@/constants/product'
 import { fileUrl } from '@/utils/fileUrl'
 import { minuteText } from '@/utils/merchantFormat'
@@ -21,19 +22,13 @@ const form = reactive<API.Merchant>({
   farmerName: '',
   phone: '',
   shopName: '',
-  originAreaCode: 'DAPU',
+  originAreaCode: AREA_ENUM[0],
   address: '',
   licenseNo: '',
   licenseUrl: '',
   originProofUrl: '',
   originProof: '',
 })
-
-const AREAS = [
-  { label: '达埔', value: 'DAPU' },
-  { label: '蓬壶', value: 'PENGHU' },
-  { label: '岵山', value: 'HUSHAN' },
-]
 
 const statusText = computed(() =>
   shop.value?.auditStatus
@@ -68,7 +63,7 @@ const finding = computed(() => {
 })
 
 function areaName(code?: string) {
-  return AREAS.find((item) => item.value === code)?.label || '—'
+  return AREA_OPTIONS.find((item) => item.value === code)?.label || '—'
 }
 
 function fill(source?: API.MerchantVO) {
@@ -79,7 +74,7 @@ function fill(source?: API.MerchantVO) {
   form.farmerName = source.farmerName || ''
   form.phone = source.phone || ''
   form.shopName = source.shopName || ''
-  form.originAreaCode = source.originAreaCode || 'DAPU'
+  form.originAreaCode = source.originAreaCode || AREA_ENUM[0]
   form.address = source.address || ''
   form.licenseNo = source.licenseNo || ''
   form.licenseUrl = source.licenseUrl || ''
@@ -178,7 +173,7 @@ onMounted(load)
             <label class="desk-field">
               <span>授权产区<em v-if="approved" class="reaudit">改后复审</em></span>
               <select v-model="form.originAreaCode" :disabled="!editable">
-                <option v-for="item in AREAS" :key="item.value" :value="item.value">
+                <option v-for="item in AREA_OPTIONS" :key="item.value" :value="item.value">
                   {{ item.label }}
                 </option>
               </select>

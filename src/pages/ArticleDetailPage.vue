@@ -3,8 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { getArticleVoById } from '@/api/articleController'
-import { ARTICLE_TYPE_MAP } from '@/constants/article'
+import { ARTICLE_TYPE_ENUM, ARTICLE_TYPE_MAP, ARTICLE_TYPE_NOTICE } from '@/constants/article'
 import { fileUrl } from '@/utils/fileUrl'
+import { minuteText } from '@/utils/merchantFormat'
 
 const route = useRoute()
 const router = useRouter()
@@ -13,10 +14,10 @@ const missing = ref(false)
 const article = ref<API.ArticleDetailVO>({})
 
 function resolveType(value?: string) {
-  if (value === 'news' || value === 'origin' || value === 'notice' || value === 'knowledge' || value === 'story') {
-    return value
+  if (value && ARTICLE_TYPE_ENUM.includes(value as (typeof ARTICLE_TYPE_ENUM)[number])) {
+    return value as (typeof ARTICLE_TYPE_ENUM)[number]
   }
-  return 'notice'
+  return ARTICLE_TYPE_NOTICE
 }
 
 const typeLabel = computed(() => ARTICLE_TYPE_MAP[resolveType(article.value.articleType || String(route.query.type || ''))])
@@ -26,11 +27,8 @@ function backToList() {
   router.push({ path: '/article', query: { type } })
 }
 
-function noticeDate(value?: string) {
-  if (!value) {
-    return ''
-  }
-  return value.slice(0, 16)
+function openTraceVerify() {
+  router.push({ path: '/trace' })
 }
 
 function openFarmer(merchantId?: string) {
@@ -82,7 +80,7 @@ watch(() => route.query.id, load, { immediate: true })
         <article class="body">
           <p>{{ typeLabel }}</p>
           <h1>{{ article.title }}</h1>
-          <time>{{ noticeDate(article.createTime) }}</time>
+          <time>{{ minuteText(article.createTime) }}</time>
           <img v-if="article.coverUrl" :src="fileUrl(article.coverUrl)" :alt="article.title || '封面'" />
           <p v-if="article.summary" class="summary">{{ article.summary }}</p>
           <div class="content">{{ article.content }}</div>
@@ -97,14 +95,18 @@ watch(() => route.query.id, load, { immediate: true })
           </button>
         </section>
 
-        <section v-if="article.batchList?.length" class="panel">
-          <h2>关联批次</h2>
-          <ul>
+        <section v-if="article.batchId" class="panel">
+          <h2>
+            关联批次
+            <em v-if="article.batchSoldOut" class="sold-out">{{ article.batchTip || '本季已售完' }}</em>
+          </h2>
+          <ul v-if="article.batchList?.length">
             <li v-for="item in article.batchList" :key="item.batchNo">
               <b>{{ item.batchNo }}</b>
               <span>{{ item.originPlace || '' }} · {{ (item.pickDate || '').slice(0, 10) }}</span>
             </li>
           </ul>
+          <p v-else class="batch-missing">批次资料暂不可用，正文不受影响。</p>
         </section>
 
         <section v-if="article.productList?.length" class="panel">
@@ -122,6 +124,10 @@ watch(() => route.query.id, load, { immediate: true })
             </li>
           </ul>
         </section>
+
+        <button type="button" class="trace-entry" @click="openTraceVerify">
+          手里有溯源码？去验真
+        </button>
       </template>
     </a-spin>
   </main>
@@ -242,6 +248,36 @@ img {
   margin: 0 0 12px;
   color: #333;
   font-size: 16px;
+}
+
+.sold-out {
+  margin-left: 8px;
+  padding: 2px 8px;
+  background: #fff1f0;
+  border-radius: 10px;
+  color: #cf1322;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.batch-missing {
+  margin: 0;
+  color: #999;
+  font-size: 13px;
+}
+
+.trace-entry {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px dashed #e8870a;
+  border-radius: 8px;
+  background: #fffaf2;
+  color: #8a4b08;
+  font: inherit;
+  cursor: pointer;
 }
 
 .panel ul {

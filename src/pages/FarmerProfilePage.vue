@@ -2,9 +2,11 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
-import { getFarmerProfile } from '@/api/merchantController'
+import { getFarmerProfileVoById } from '@/api/merchantController'
+import { ARTICLE_TYPE_STORY } from '@/constants/article'
 import { fileUrl } from '@/utils/fileUrl'
 import { goBack } from '@/utils/goBack'
+import { dayText, splitUrls } from '@/utils/merchantFormat'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,22 +20,14 @@ function merchantId() {
 }
 
 function orchardImages(): string[] {
-  const raw = profile.value.orchardImages || ''
-  return raw.split(',').map((item) => item.trim()).filter(Boolean)
-}
-
-function shortDate(value?: string) {
-  if (!value) {
-    return ''
-  }
-  return value.slice(0, 10)
+  return splitUrls(profile.value.orchardImages)
 }
 
 function openArticle(id?: string) {
   if (!id) {
     return
   }
-  router.push({ path: '/article/detail', query: { id, type: 'story' } })
+  router.push({ path: '/article/detail', query: { id, type: ARTICLE_TYPE_STORY } })
 }
 
 function openProduct(id?: string) {
@@ -52,7 +46,7 @@ async function load() {
   loading.value = true
   missing.value = false
   try {
-    const response = await getFarmerProfile({ merchantId: id })
+    const response = await getFarmerProfileVoById({ merchantId: id })
     if (response.data.code !== 0 || !response.data.data) {
       missing.value = true
       profile.value = {}
@@ -111,7 +105,7 @@ onMounted(load)
               <button type="button" @click="openArticle(item.id)">
                 <strong>{{ item.title }}</strong>
                 <span>{{ item.summary || '查看故事正文' }}</span>
-                <time>{{ shortDate(item.createTime) }}</time>
+                <time>{{ dayText(item.createTime) }}</time>
               </button>
             </li>
           </ul>
@@ -139,7 +133,7 @@ onMounted(load)
           <ul class="batch-list">
             <li v-for="item in profile.batchList" :key="item.batchNo">
               <b>{{ item.batchNo }}</b>
-              <span>{{ item.originPlace || '' }} · {{ shortDate(item.pickDate) }}</span>
+              <span>{{ item.originPlace || '' }} · {{ dayText(item.pickDate) }}</span>
             </li>
           </ul>
         </section>

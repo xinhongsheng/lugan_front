@@ -4,18 +4,22 @@ import { message } from 'ant-design-vue'
 import {
   addArticle,
   deleteArticle,
+  getMyArticleVoById,
   listMyArticleVoByPage,
   updateArticle,
 } from '@/api/articleController'
-import { AUDIT_STATUS_MAP, AUDIT_STATUS_COLOR_MAP } from '@/constants/product'
+import { ARTICLE_TYPE_STORY } from '@/constants/article'
+import { auditColor, auditText } from '@/utils/audit'
+import { minuteText } from '@/utils/merchantFormat'
 import MerchantPageHead from '@/components/MerchantPageHead.vue'
 import MerchantPill from '@/components/MerchantPill.vue'
 
 const loading = ref(false)
 const saving = ref(false)
+const detailLoading = ref(false)
 const rows = ref<API.ArticleVO[]>([])
 const total = ref(0)
-const current = ref(1)
+const page = reactive({ current: 1, pageSize: 10 })
 const editOpen = ref(false)
 const editingId = ref('')
 
@@ -25,25 +29,10 @@ const form = reactive({
   batchId: '',
 })
 
-function auditText(status?: string) {
-  return status ? AUDIT_STATUS_MAP[status as keyof typeof AUDIT_STATUS_MAP] || status : '—'
-}
-
-function auditColor(status?: string) {
-  return status ? AUDIT_STATUS_COLOR_MAP[status as keyof typeof AUDIT_STATUS_MAP] || 'default' : 'default'
-}
-
-function shortTime(value?: string) {
-  if (!value) {
-    return ''
-  }
-  return value.slice(0, 16)
-}
-
 async function load() {
   loading.value = true
   try {
-    const response = await listMyArticleVoByPage({ current: current.value, pageSize: 10 })
+    const response = await listMyArticleVoByPage({ current: page.current, pageSize: page.pageSize })
     if (response.data.code !== 0) {
       message.error(response.data.message || '故事加载失败')
       rows.value = []
@@ -66,11 +55,29 @@ function openCreate() {
 }
 
 function openEdit(row: API.ArticleVO) {
-  editingId.value = row.id || ''
-  form.title = row.title || ''
-  form.content = ''
-  form.batchId = row.batchId || ''
-  editOpen.value = true
+  if (!row.id) {
+    return
+  }
+  void loadDetail(row)
+}
+
+async function loadDetail(row: API.ArticleVO) {
+  detailLoading.value = true
+  try {
+    const response = await getMyArticleVoById({ id: row.id as string })
+    if (response.data.code !== 0 || !response.data.data) {
+      message.error(response.data.message || '故事正文加载失败')
+      return
+    }
+    const detail = response.data.data
+    editingId.value = detail.id || row.id || ''
+    form.title = detail.title || ''
+    form.content = detail.content || ''
+    form.batchId = detail.batchId || ''
+    editOpen.value = true
+  } finally {
+    detailLoading.value = false
+  }
 }
 
 async function submit() {
@@ -84,7 +91,7 @@ async function submit() {
       id: editingId.value || undefined,
       title: form.title.trim(),
       content: form.content,
-      articleType: 'story',
+      articleType: ARTICLE_TYPE_STORY,
       batchId: form.batchId ? form.batchId : undefined,
     }
     const response = editingId.value ? await updateArticle(body) : await addArticle(body)
@@ -94,7 +101,7 @@ async function submit() {
     }
     message.success('已提交审核')
     editOpen.value = false
-    current.value = 1
+    page.current = 1
     await load()
   } finally {
     saving.value = false
@@ -114,8 +121,8 @@ async function removeRow(row: API.ArticleVO) {
   await load()
 }
 
-function onPageChange(page: { current?: number }) {
-  current.value = page.current || 1
+function onPageChange(pagination: { current?: number }) {
+  page.current = pagination.current || 1
   load()
 }
 
@@ -134,6 +141,7 @@ onMounted(load)
           :columns="[
             { title: '标题', dataIndex: 'title', key: 'title', ellipsis: true },
             { title: '审核状态', dataIndex: 'auditStatus', key: 'auditStatus', width: 110 },
+            { title: '驳回原因', dataIndex: 'auditOpinion', key: 'auditOpinion', ellipsis: true },
             { title: '更新时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
             { title: '操作', key: 'action', width: 140, align: 'right' },
           ]"
@@ -141,7 +149,7 @@ onMounted(load)
           :loading="loading"
           row-key="id"
           size="middle"
-          :pagination="{ current, pageSize: 10, total, showTotal: (count: number) => `共 ${count} 条` }"
+          :pagination="{ current: page.current, pageSize: page.pageSize, total, showTotal: (count: number) => `共 ${count} 条` }"
           @change="onPageChange"
         >
           <template #bodyCell="{ column, record }">
@@ -149,11 +157,11 @@ onMounted(load)
               <a-tag :color="auditColor(record.auditStatus)">{{ auditText(record.auditStatus) }}</a-tag>
             </template>
             <template v-else-if="column.key === 'createTime'">
-              {{ shortTime(record.createTime) }}
+              {{ minuteText(record.createTime) }}
             </template>
             <template v-else-if="column.key === 'action'">
               <a-space :size="0">
-                <a-button type="link" size="small" @click="openEdit(record)">编辑</a-button>
+                <a-button type="link" size="small" :disabled="detailLoading" @click="openEdit(record)">编辑</a-button>
                 <a-popconfirm title="确认删除该故事？" @confirm="removeRow(record)">
                   <a-button type="link" danger size="small">删除</a-button>
                 </a-popconfirm>

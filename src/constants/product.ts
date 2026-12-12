@@ -17,6 +17,14 @@ export const SHELF_STATUS_COLOR_MAP: Record<(typeof SHELF_STATUS_ENUM)[number], 
 
 export const AUDIT_STATUS_ENUM = ['draft', 'pending', 'passed', 'rejected'] as const
 
+export const AUDIT_STATUS_DRAFT = 'draft' as const
+
+export const AUDIT_STATUS_PENDING = 'pending' as const
+
+export const AUDIT_STATUS_PASSED = 'passed' as const
+
+export const AUDIT_STATUS_REJECTED = 'rejected' as const
+
 export const AUDIT_STATUS_MAP: Record<(typeof AUDIT_STATUS_ENUM)[number], string> = {
   draft: '草稿',
   pending: '待审核',

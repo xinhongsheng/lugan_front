@@ -11,6 +11,7 @@ import {
 } from '@/api/traceBatchController'
 import { listMyProduct } from '@/api/productController'
 import { listMySkus } from '@/api/productSkuController'
+import { AREA_ENUM, AREA_MAP } from '@/constants/area'
 import { AUDIT_STATUS_MAP, AUDIT_STATUS_OPTIONS } from '@/constants/product'
 import { TRACE_NODE_OPTIONS } from '@/constants/trace'
 import { dayText, minuteText } from '@/utils/merchantFormat'
@@ -34,13 +35,10 @@ const batchForm = reactive<API.TraceBatchAddRequest>({
   productId: undefined,
   batchNo: '',
   originPlace: '永春达埔',
-  originAreaCode: 'DAPU',
+  originAreaCode: AREA_ENUM[0],
   pickDate: '',
 })
 const nodeForm = reactive({ nodeType: 'pick', note: '', skuId: '', quantity: 1, maxScanCount: undefined as number | undefined })
-
-const AREAS = ['DAPU', 'PENGHU', 'HUSHAN']
-const AREA_NAME: Record<string, string> = { DAPU: '达埔', PENGHU: '蓬壶', HUSHAN: '岵山' }
 
 const finding = computed(() => {
   const draft = rows.value.filter((item) => item.auditStatus === 'draft').length
@@ -64,7 +62,7 @@ function auditText(value?: string) {
 }
 
 function areaName(code?: string) {
-  return AREA_NAME[code || ''] || code || '—'
+  return (code && AREA_MAP[code as keyof typeof AREA_MAP]) || code || '—'
 }
 
 async function loadMeta() {
@@ -278,7 +276,7 @@ onMounted(async () => {
             <label class="desk-field">
               <span>授权产区</span>
               <select v-model="batchForm.originAreaCode">
-                <option v-for="item in AREAS" :key="item" :value="item">{{ areaName(item) }}</option>
+                <option v-for="item in AREA_ENUM" :key="item" :value="item">{{ areaName(item) }}</option>
               </select>
             </label>
             <label class="desk-field">

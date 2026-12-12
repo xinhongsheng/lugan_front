@@ -5,6 +5,7 @@ import { getMyMerchant } from '@/api/merchantController'
 import { listMySkus } from '@/api/productSkuController'
 import { countMerchantPendingRefund } from '@/api/refundController'
 import { countPendingReview } from '@/api/reviewController'
+import { AREA_MAP } from '@/constants/area'
 
 const route = useRoute()
 const router = useRouter()
@@ -44,12 +45,6 @@ const NAV: { label?: string; items: { path: string; label: string; badge?: strin
     ],
   },
 ]
-
-const AREA_NAME: Record<string, string> = {
-  DAPU: '达埔',
-  PENGHU: '蓬壶',
-  HUSHAN: '岵山',
-}
 
 const pageTitle = computed(() => String(route.meta.title || '商家后台'))
 const groupTitle = computed(() => {
@@ -102,7 +97,8 @@ async function loadShop() {
     const shop = response.data.code === 0 ? response.data.data : undefined
     shopName.value = shop?.shopName || ''
     farmerName.value = shop?.farmerName || shop?.userName || ''
-    areaText.value = AREA_NAME[shop?.originAreaCode || ''] || ''
+    const code = shop?.originAreaCode
+    areaText.value = (code && AREA_MAP[code as keyof typeof AREA_MAP]) || ''
   } catch {
     shopName.value = ''
     farmerName.value = ''

@@ -3,48 +3,95 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { listOpenArticleVoByPage } from '@/api/articleController'
-import { ARTICLE_TYPE_MAP } from '@/constants/article'
+import {
+  ARTICLE_TYPE_ENUM,
+  ARTICLE_TYPE_KNOWLEDGE,
+  ARTICLE_TYPE_MAP,
+  ARTICLE_TYPE_NEWS,
+  ARTICLE_TYPE_NOTICE,
+  ARTICLE_TYPE_ORIGIN,
+  ARTICLE_TYPE_STORY,
+} from '@/constants/article'
+import { AREA_OPTIONS } from '@/constants/area'
+import { goBack } from '@/utils/goBack'
+import { dayText } from '@/utils/merchantFormat'
+
+type ArticleType = (typeof ARTICLE_TYPE_ENUM)[number]
 
 const route = useRoute()
 const router = useRouter()
 const loading = ref(false)
 const rows = ref<API.ArticleVO[]>([])
 const total = ref(0)
-const query = reactive<API.ArticleQueryRequest>({ current: 1, pageSize: 10, articleType: 'notice' })
+const query = reactive<API.ArticleQueryRequest>({ current: 1, pageSize: 10, articleType: ARTICLE_TYPE_NOTICE })
 
-function resolveType() {
+function resolveType(): ArticleType {
   const value = route.query.type
-  if (value === 'news' || value === 'origin' || value === 'notice') {
-    return value
+  if (typeof value === 'string' && ARTICLE_TYPE_ENUM.includes(value as ArticleType)) {
+    return value as ArticleType
   }
-  return 'notice'
+  return ARTICLE_TYPE_NOTICE
 }
 
 const pageTitle = computed(() => ARTICLE_TYPE_MAP[resolveType()])
 const emptyText = computed(() => {
-  if (resolveType() === 'news') {
+  if (resolveType() === ARTICLE_TYPE_NEWS) {
     return '暂无已发布资讯'
   }
-  if (resolveType() === 'origin') {
+  if (resolveType() === ARTICLE_TYPE_ORIGIN) {
     return '暂无已发布产地介绍'
+  }
+  if (resolveType() === ARTICLE_TYPE_KNOWLEDGE) {
+    return '暂无已发布产地科普'
+  }
+  if (resolveType() === ARTICLE_TYPE_STORY) {
+    return '暂无已发布农户故事'
   }
   return '暂无已发布公告'
 })
 const summaryFallback = computed(() => {
-  if (resolveType() === 'news') {
+  if (resolveType() === ARTICLE_TYPE_NEWS) {
     return '查看资讯正文'
   }
-  if (resolveType() === 'origin') {
+  if (resolveType() === ARTICLE_TYPE_ORIGIN) {
     return '查看产地介绍'
+  }
+  if (resolveType() === ARTICLE_TYPE_KNOWLEDGE) {
+    return '查看科普正文'
+  }
+  if (resolveType() === ARTICLE_TYPE_STORY) {
+    return '查看故事正文'
   }
   return '查看公告正文'
 })
 
-function noticeDate(value?: string) {
-  if (!value) {
-    return ''
+function search() {
+  query.current = 1
+  load()
+}
+
+function resetQuery() {
+  query.areaCode = undefined
+  query.pickSeason = undefined
+  search()
+}
+
+function checkPickSeason() {
+  if (!query.pickSeason) {
+    return true
   }
-  return value.slice(0, 10)
+  if (!/^\d{4}$/.test(query.pickSeason)) {
+    message.warning('采摘季请填写 4 位年份，如 2026')
+    return false
+  }
+  return true
+}
+
+function submitQuery() {
+  if (!checkPickSeason()) {
+    return
+  }
+  search()
 }
 
 async function load() {
@@ -81,6 +128,8 @@ watch(
   () => {
     query.current = 1
     query.articleType = resolveType()
+    query.areaCode = undefined
+    query.pickSeason = undefined
     load()
   },
   { immediate: true },
@@ -94,8 +143,25 @@ watch(
         <p>资讯公告</p>
         <h1>{{ pageTitle }}</h1>
       </div>
-      <button type="button" @click="router.push('/')">返回首页</button>
+      <button type="button" @click="goBack(router, '/')">返回上一层</button>
     </header>
+    <div class="filter">
+      <a-select v-model:value="query.areaCode" allow-clear placeholder="全部乡镇" style="width: 140px">
+        <a-select-option v-for="item in AREA_OPTIONS" :key="item.value" :value="item.value">
+          {{ item.label }}
+        </a-select-option>
+      </a-select>
+      <a-input
+        v-model:value="query.pickSeason"
+        allow-clear
+        :maxlength="4"
+        placeholder="采摘季，如 2026"
+        style="width: 180px"
+        @press-enter="submitQuery"
+      />
+      <a-button type="primary" @click="submitQuery">查询</a-button>
+      <a-button @click="resetQuery">重置</a-button>
+    </div>
     <a-spin :spinning="loading">
       <a-empty v-if="!loading && rows.length === 0" :description="emptyText" />
       <ul v-else>
@@ -103,7 +169,7 @@ watch(
           <button type="button" @click="openDetail(item.id)">
             <strong>{{ item.title }}</strong>
             <span>{{ item.summary || summaryFallback }}</span>
-            <time>{{ noticeDate(item.createTime) }}</time>
+            <time>{{ dayText(item.createTime) }}</time>
           </button>
         </li>
       </ul>
@@ -145,6 +211,14 @@ watch(
   margin: 4px 0 0;
   color: #333;
   font-size: 28px;
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
 }
 
 .head > button,

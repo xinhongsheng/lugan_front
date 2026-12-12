@@ -3,13 +3,31 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import type { TableColumnType } from 'ant-design-vue'
 import { addArticle, auditArticle, listArticleByPage } from '@/api/articleController'
-import { ARTICLE_TYPE_MAP, ARTICLE_TYPE_OPTIONS, ARTICLE_TYPE_COLOR_MAP } from '@/constants/article'
-import { AUDIT_STATUS_MAP, AUDIT_STATUS_COLOR_MAP } from '@/constants/product'
+import {
+  ARTICLE_TYPE_COLOR_MAP,
+  ARTICLE_TYPE_KNOWLEDGE,
+  ARTICLE_TYPE_MAP,
+  ARTICLE_TYPE_OPTIONS,
+  PUBLISH_STATUS_COLOR_MAP,
+  PUBLISH_STATUS_MAP,
+  PUBLISH_STATUS_OFF,
+  PUBLISH_STATUS_ON,
+  PUBLISH_STATUS_OPTIONS,
+} from '@/constants/article'
+import { AREA_ENUM, AREA_OPTIONS } from '@/constants/area'
+import {
+  AUDIT_STATUS_DRAFT,
+  AUDIT_STATUS_OPTIONS,
+  AUDIT_STATUS_PASSED,
+  AUDIT_STATUS_REJECTED,
+} from '@/constants/product'
+import { auditColor, auditText } from '@/utils/audit'
+import { minuteText } from '@/utils/merchantFormat'
 
 const rows = ref<API.Article[]>([])
 const loading = ref(false)
 const total = ref(0)
-const current = ref(1)
+const page = reactive({ current: 1, pageSize: 20 })
 const editOpen = ref(false)
 const saving = ref(false)
 const mode = ref<'audit' | 'create'>('audit')
@@ -25,22 +43,22 @@ const auditForm = reactive({
   id: '',
   title: '',
   content: '',
-  auditStatus: 'passed',
+  auditStatus: AUDIT_STATUS_PASSED as string,
   auditOpinion: '',
 })
 
 const createForm = reactive({
   title: '',
-  areaCode: 'DAPU',
+  areaCode: AREA_ENUM[0] as string,
   content: '',
-  publishStatus: 1,
+  publishStatus: PUBLISH_STATUS_ON as number,
 })
 
-const AREAS = [
-  { label: '达埔', value: 'DAPU' },
-  { label: '蓬壶', value: 'PENGHU' },
-  { label: '岵山', value: 'HUSHAN' },
-]
+const articleAuditOptions = AUDIT_STATUS_OPTIONS.filter((item) => item.value !== AUDIT_STATUS_DRAFT)
+
+const auditResultOptions = AUDIT_STATUS_OPTIONS.filter(
+  (item) => item.value === AUDIT_STATUS_PASSED || item.value === AUDIT_STATUS_REJECTED,
+)
 
 const columns = computed<TableColumnType[]>(() => [
   { title: '标题', dataIndex: 'title', key: 'title', ellipsis: true },
@@ -52,10 +70,6 @@ const columns = computed<TableColumnType[]>(() => [
   { title: '操作', key: 'action', width: 120, align: 'right' },
 ])
 
-function text(value?: string | number | null) {
-  return value === undefined || value === null ? '' : String(value)
-}
-
 function typeLabel(value?: string) {
   return value ? ARTICLE_TYPE_MAP[value as keyof typeof ARTICLE_TYPE_MAP] || value : '—'
 }
@@ -64,25 +78,10 @@ function typeColor(value?: string) {
   return value ? ARTICLE_TYPE_COLOR_MAP[value as keyof typeof ARTICLE_TYPE_COLOR_MAP] || 'default' : 'default'
 }
 
-function auditLabel(value?: string) {
-  return value ? AUDIT_STATUS_MAP[value as keyof typeof AUDIT_STATUS_MAP] || value : '—'
-}
-
-function auditColor(value?: string) {
-  return value ? AUDIT_STATUS_COLOR_MAP[value as keyof typeof AUDIT_STATUS_MAP] || 'default' : 'default'
-}
-
-function shortTime(value?: string) {
-  if (!value) {
-    return ''
-  }
-  return value.slice(0, 16)
-}
-
 function searchBody() {
   return {
-    current: current.value,
-    pageSize: 20,
+    current: page.current,
+    pageSize: page.pageSize,
     keyword: query.keyword || undefined,
     articleType: query.articleType || undefined,
     auditStatus: query.auditStatus || undefined,
@@ -108,7 +107,7 @@ async function load() {
 }
 
 function search() {
-  current.value = 1
+  page.current = 1
   load()
 }
 
@@ -120,8 +119,8 @@ function resetQuery() {
   search()
 }
 
-function onTableChange(page: { current?: number }) {
-  current.value = page.current || 1
+function onTableChange(pagination: { current?: number }) {
+  page.current = pagination.current || 1
   load()
 }
 
@@ -131,7 +130,7 @@ function openAudit(row: API.Article) {
     id: row.id || '',
     title: row.title || '',
     content: row.content || '',
-    auditStatus: row.auditStatus === 'rejected' ? 'rejected' : 'passed',
+    auditStatus: row.auditStatus === AUDIT_STATUS_REJECTED ? AUDIT_STATUS_REJECTED : AUDIT_STATUS_PASSED,
     auditOpinion: row.auditOpinion || '',
   })
   editOpen.value = true
@@ -139,7 +138,12 @@ function openAudit(row: API.Article) {
 
 function openCreate() {
   mode.value = 'create'
-  Object.assign(createForm, { title: '', areaCode: 'DAPU', content: '', publishStatus: 1 })
+  Object.assign(createForm, {
+    title: '',
+    areaCode: AREA_ENUM[0],
+    content: '',
+    publishStatus: PUBLISH_STATUS_ON,
+  })
   editOpen.value = true
 }
 
@@ -155,7 +159,7 @@ async function saveAudit() {
       message.error(response.data.message || '审核失败')
       return
     }
-    message.success(auditForm.auditStatus === 'passed' ? '已通过并发布' : '已驳回')
+    message.success(auditForm.auditStatus === AUDIT_STATUS_PASSED ? '已通过并发布' : '已驳回')
     editOpen.value = false
     await load()
   } finally {
@@ -173,7 +177,7 @@ async function saveCreate() {
     const response = await addArticle({
       title: createForm.title.trim(),
       content: createForm.content,
-      articleType: 'knowledge',
+      articleType: ARTICLE_TYPE_KNOWLEDGE,
       areaCode: createForm.areaCode,
       publishStatus: createForm.publishStatus,
     })
@@ -208,15 +212,16 @@ onMounted(load)
         </a-form-item>
         <a-form-item label="审核">
           <a-select v-model:value="query.auditStatus" allow-clear placeholder="全部" style="width: 120px">
-            <a-select-option value="pending">待审核</a-select-option>
-            <a-select-option value="passed">已通过</a-select-option>
-            <a-select-option value="rejected">已驳回</a-select-option>
+            <a-select-option v-for="item in articleAuditOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="发布">
           <a-select v-model:value="query.publishStatus" allow-clear placeholder="全部" style="width: 110px">
-            <a-select-option :value="1">已发布</a-select-option>
-            <a-select-option :value="0">草稿</a-select-option>
+            <a-select-option v-for="item in PUBLISH_STATUS_OPTIONS" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item>
@@ -237,7 +242,7 @@ onMounted(load)
         row-key="id"
         size="middle"
         table-layout="fixed"
-        :pagination="{ current, pageSize: 20, total, showTotal: (count: number) => `共 ${count} 条` }"
+        :pagination="{ current: page.current, pageSize: page.pageSize, total, showTotal: (count: number) => `共 ${count} 条` }"
         @change="onTableChange"
       >
         <template #bodyCell="{ column, record }">
@@ -245,15 +250,15 @@ onMounted(load)
             <a-tag :color="typeColor(record.articleType)">{{ typeLabel(record.articleType) }}</a-tag>
           </template>
           <template v-else-if="column.key === 'auditStatus'">
-            <a-tag :color="auditColor(record.auditStatus)">{{ auditLabel(record.auditStatus) }}</a-tag>
+            <a-tag :color="auditColor(record.auditStatus)">{{ auditText(record.auditStatus) }}</a-tag>
           </template>
           <template v-else-if="column.key === 'publishStatus'">
-            <a-tag :color="record.publishStatus === 1 ? 'green' : 'default'">
-              {{ record.publishStatus === 1 ? '已发布' : '草稿' }}
+            <a-tag :color="PUBLISH_STATUS_COLOR_MAP[record.publishStatus as 0 | 1]">
+              {{ PUBLISH_STATUS_MAP[record.publishStatus as 0 | 1] }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'createTime'">
-            {{ shortTime(record.createTime) }}
+            {{ minuteText(record.createTime) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-button type="link" size="small" @click="openAudit(record)">审核</a-button>
@@ -275,8 +280,9 @@ onMounted(load)
         </a-form-item>
         <a-form-item label="审核结论">
           <a-select v-model:value="auditForm.auditStatus">
-            <a-select-option value="passed">通过并发布</a-select-option>
-            <a-select-option value="rejected">驳回</a-select-option>
+            <a-select-option v-for="item in auditResultOptions" :key="item.value" :value="item.value">
+              {{ item.value === AUDIT_STATUS_PASSED ? '通过并发布' : '驳回' }}
+            </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="审核说明">
@@ -289,7 +295,7 @@ onMounted(load)
         </a-form-item>
         <a-form-item label="乡镇">
           <a-select v-model:value="createForm.areaCode">
-            <a-select-option v-for="item in AREAS" :key="item.value" :value="item.value">
+            <a-select-option v-for="item in AREA_OPTIONS" :key="item.value" :value="item.value">
               {{ item.label }}
             </a-select-option>
           </a-select>
@@ -299,8 +305,8 @@ onMounted(load)
         </a-form-item>
         <a-form-item label="发布状态">
           <a-radio-group v-model:value="createForm.publishStatus">
-            <a-radio :value="1">发布</a-radio>
-            <a-radio :value="0">草稿</a-radio>
+            <a-radio :value="PUBLISH_STATUS_ON">发布</a-radio>
+            <a-radio :value="PUBLISH_STATUS_OFF">草稿</a-radio>
           </a-radio-group>
         </a-form-item>
       </a-form>
