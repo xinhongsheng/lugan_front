@@ -4,11 +4,14 @@ import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { getHomeVo } from '@/api/homeController'
 import { listOpenPresaleActivityVoByPage } from '@/api/presaleActivityController'
+import { listPromotionVoByPage } from '@/api/promotionController'
 import { listProductVoByPage } from '@/api/productController'
 import { listMyCartVoByPage } from '@/api/cartController'
 import { getLoginUser, userLogout } from '@/api/userController'
 import { HOME_ART } from '@/constants/homeArt'
 import { fileUrl } from '@/utils/fileUrl'
+import dapuPhoto from '@/assets/origin-dapu.jpg'
+import penghuPhoto from '@/assets/origin-penghu.jpg'
 
 type Shelf = {
   id?: string
@@ -23,7 +26,22 @@ type Shelf = {
 
 const router = useRouter()
 const presaleList = ref<API.PresaleActivityVO[]>([])
+const promoList = ref<API.PromotionActivityVO[]>([])
 const leadPresale = computed(() => presaleList.value[0])
+
+const HELP = {
+  guide: { id: '202611110016001', type: 'notice' },
+  pay: { id: '202611110016002', type: 'notice' },
+  ship: { id: '202611110016003', type: 'notice' },
+  after: { id: '202611110016004', type: 'notice' },
+  about: { id: '202611110016005', type: 'origin' },
+  brand: { id: '202611110016006', type: 'news' },
+} as const
+
+function openHelp(key: keyof typeof HELP) {
+  const item = HELP[key]
+  router.push({ path: '/article/detail', query: { id: item.id, type: item.type } })
+}
 
 const CATS = [
   { name: '精品果（大果/统货）', word: '精品果' },
@@ -31,7 +49,7 @@ const CATS = [
   { name: '礼盒装（送礼优选）', word: '礼盒' },
   { name: '柑干（芦柑果干）', word: '柑干' },
   { name: '柑酱（芦柑果酱/原料）', word: '柑酱' },
-  { name: '永春土特产（茶叶/蜂蜜/蜜柚）', word: '土特产' },
+  { name: '永春土特产（佛手茶/蜂蜜）', word: '土特产' },
 ]
 
 const NAVS = [
@@ -39,10 +57,13 @@ const NAVS = [
   { key: 'fruit', label: '永春芦柑', action: 'search', word: '永春芦柑' },
   { key: 'side', label: '芦柑副产品', action: 'search', word: '副产品' },
   { key: 'local', label: '土特产', action: 'search', word: '土特产' },
-  { key: 'presale', label: '采摘季预售', action: 'anchor', id: 'presale' },
-  { key: 'trace', label: '一果一码验真', action: 'anchor', id: 'trace' },
+  { key: 'presale', label: '采摘季预售', action: 'route', path: '/presale' },
+  { key: 'trace', label: '一果一码验真', action: 'route', path: '/trace' },
   { key: 'group', label: '团购批发', action: 'route', path: '/promotion' },
-  { key: 'news', label: '资讯公告', action: 'anchor', id: 'news' },
+  { key: 'news', label: '资讯公告', action: 'route', path: '/article?type=notice' },
+  { key: 'knowledge', label: '产地科普', action: 'route', path: '/article?type=knowledge' },
+  { key: 'story', label: '农户故事', action: 'route', path: '/article?type=story' },
+  { key: 'topic', label: '采摘季专题', action: 'route', path: '/topic' },
 ]
 
 const HOT_SHELF: Shelf[] = [
@@ -81,6 +102,7 @@ const NEWS_FALLBACK = [
 ]
 
 const home = ref<API.HomeVO>({})
+const homeReady = ref(false)
 const searching = ref(false)
 const searched = ref(false)
 const searchResult = ref<API.ProductVO[]>([])
@@ -94,15 +116,25 @@ const cartCount = ref(0)
 const traceCode = ref('')
 const activeNav = ref('home')
 const resultRef = ref<HTMLElement | null>(null)
-const searchScope = ref('all')
+const resultTitle = ref('搜索结果')
+
+type ZoneFlag = 'hotFlag' | 'newFlag' | 'directFlag'
+
+const ZONE_TITLE: Record<ZoneFlag, string> = {
+  hotFlag: '热门芦柑推荐',
+  newFlag: '新品上架',
+  directFlag: '产地直供专区',
+}
 
 const query = reactive<API.ProductQueryRequest>({
   current: 1,
   pageSize: 8,
   keyword: '',
+  searchScope: 'all',
 })
 
 const BANNER_INTERVAL_MS = 4000
+const SAMPLE_TRACE = 'YC20261101000001'
 
 type BannerSlide = {
   id: string
@@ -197,18 +229,18 @@ function toShelf(product: API.ProductVO): Shelf {
 }
 
 function zoneCards(designed: Shelf[], live: API.ProductVO[]) {
-  if (live.length === 0) {
-    return designed
+  if (live.length > 0) {
+    return live.map(toShelf)
   }
-  return live.map(toShelf)
+  return homeReady.value ? designed : []
 }
 
-const saleCards = computed(() => (home.value.shelfList ?? []).map(toShelf))
+const hotLive = computed(() => (home.value.hotList ?? []).length > 0)
 const hotCards = computed(() => {
-  if (saleCards.value.length > 0) {
-    return saleCards.value
+  if (hotLive.value) {
+    return (home.value.hotList ?? []).map(toShelf)
   }
-  return zoneCards(HOT_SHELF, home.value.hotList ?? [])
+  return zoneCards(HOT_SHELF, home.value.shelfList ?? [])
 })
 const newCards = computed(() => zoneCards(NEW_SHELF, home.value.newList ?? []))
 const pickCards = computed(() => zoneCards(PICKS, home.value.directList ?? []))
@@ -222,6 +254,9 @@ function noticeDate(value?: string) {
 
 const noticeRows = computed(() => {
   const list = home.value.noticeList ?? []
+  if (!homeReady.value) {
+    return []
+  }
   if (list.length === 0) {
     return NOTICE_FALLBACK.map((item) => ({ ...item, id: undefined as string | undefined }))
   }
@@ -234,6 +269,9 @@ const noticeRows = computed(() => {
 
 const newsRows = computed(() => {
   const list = home.value.newsList ?? []
+  if (!homeReady.value) {
+    return []
+  }
   if (list.length === 0) {
     return NEWS_FALLBACK.map((item) => ({
       ...item,
@@ -297,10 +335,6 @@ function onNav(item: (typeof NAVS)[number]) {
     resetSearch()
     return
   }
-  if (item.action === 'anchor' && item.id) {
-    goAnchor(item.id)
-    return
-  }
   if (item.action === 'route' && item.path) {
     router.push(item.path)
     return
@@ -308,6 +342,33 @@ function onNav(item: (typeof NAVS)[number]) {
   if (item.word) {
     quickSearch(item.word)
   }
+}
+
+const presaleCover = computed(() => {
+  const productId = leadPresale.value?.productId
+  const pools = [
+    ...(home.value.hotList ?? []),
+    ...(home.value.newList ?? []),
+    ...(home.value.directList ?? []),
+    ...(home.value.shelfList ?? []),
+  ]
+  const hit = pools.find((item) => item.id && item.id === productId)
+  return fileUrl(hit?.coverUrl) || HOME_ART.gift
+})
+
+const groupCover = computed(() => {
+  const gift = (home.value.hotList ?? []).find((item) => (item.name || '').includes('礼盒'))
+    || (home.value.hotList ?? [])[0]
+  return fileUrl(gift?.coverUrl) || HOME_ART.pile
+})
+
+const promoPreview = computed(() => promoList.value.slice(0, 3))
+
+function promoPrice(value?: number) {
+  if (value === undefined || value === null) {
+    return ''
+  }
+  return Number(value).toFixed(2)
 }
 
 async function loadPresale() {
@@ -319,6 +380,15 @@ async function loadPresale() {
   }
 }
 
+async function loadPromo() {
+  try {
+    const response = await listPromotionVoByPage({ current: 1, pageSize: 4 })
+    promoList.value = response.data.code === 0 ? response.data.data?.list ?? [] : []
+  } catch {
+    promoList.value = []
+  }
+}
+
 async function loadHome() {
   try {
     const response = await getHomeVo()
@@ -327,6 +397,8 @@ async function loadHome() {
     }
   } catch {
     message.error('首页加载失败')
+  } finally {
+    homeReady.value = true
   }
 }
 
@@ -405,9 +477,33 @@ async function search(resetPage = true) {
   }
 }
 
-function quickSearch(word: string) {
-  query.keyword = word
+function clearFilters() {
   query.categoryId = undefined
+  query.hotFlag = undefined
+  query.newFlag = undefined
+  query.directFlag = undefined
+}
+
+function submitSearch() {
+  clearFilters()
+  resultTitle.value = '搜索结果'
+  search(true)
+}
+
+function quickSearch(word: string) {
+  clearFilters()
+  query.keyword = word
+  query.searchScope = 'all'
+  resultTitle.value = `“${word}”相关商品`
+  search(true)
+}
+
+function zoneSearch(flag: ZoneFlag) {
+  clearFilters()
+  query.keyword = ''
+  query.searchScope = 'all'
+  query[flag] = 1
+  resultTitle.value = ZONE_TITLE[flag]
   search(true)
 }
 
@@ -421,17 +517,23 @@ function resetSearch() {
   searchResult.value = []
   searchTotal.value = '0'
   query.keyword = ''
-  query.categoryId = undefined
+  query.searchScope = 'all'
   query.current = 1
+  clearFilters()
 }
 
 function askTrace() {
-  const code = traceCode.value.trim()
+  const code = traceCode.value.trim().toUpperCase()
   if (!/^YC\d{14}$/.test(code)) {
     message.warning('请输入 16 位溯源码')
     return
   }
   router.push('/t/' + code)
+}
+
+function useSampleTrace() {
+  traceCode.value = SAMPLE_TRACE
+  askTrace()
 }
 
 function resultShelf(product: API.ProductVO, index: number): Shelf {
@@ -456,6 +558,7 @@ watch(banners, (list) => {
 onMounted(() => {
   loadHome()
   loadPresale()
+  loadPromo()
   loadSession()
 })
 
@@ -502,14 +605,19 @@ onBeforeUnmount(stopBanner)
             <small>永春芦柑 · 产地直供 · 助农兴农</small>
           </span>
         </router-link>
-        <form class="search" @submit.prevent="search(true)">
-          <select v-model="searchScope" aria-label="搜索范围">
+        <form class="search" @submit.prevent="submitSearch">
+          <select v-model="query.searchScope" aria-label="搜索范围">
             <option value="all">搜索商品、分类、产地</option>
             <option value="goods">商品</option>
-            <option value="cate">分类</option>
+            <option value="category">分类</option>
             <option value="origin">产地</option>
           </select>
-          <input v-model="query.keyword" type="search" placeholder="永春芦柑、芦柑礼盒、永春土特产" />
+          <input
+            v-model="query.keyword"
+            type="search"
+            maxlength="50"
+            placeholder="永春芦柑、芦柑礼盒、永春土特产"
+          />
           <button type="submit">搜索</button>
         </form>
         <router-link to="/cart" class="cart-entry">
@@ -577,12 +685,12 @@ onBeforeUnmount(stopBanner)
       </section>
 
       <section class="services">
-        <button type="button" @click="goAnchor('trace')">
+        <button type="button" @click="router.push('/trace')">
           <b>一果一码溯源验真</b>
           <em>防伪验真</em>
           <span>扫码验真伪、批次、质检等全程信息</span>
         </button>
-        <button type="button" @click="goAnchor('presale')">
+        <button type="button" @click="router.push('/presale')">
           <b>采摘季预售</b>
           <em>平台首创</em>
           <span>果园直采 · 提前锁鲜 · 限时优惠</span>
@@ -599,7 +707,7 @@ onBeforeUnmount(stopBanner)
 
       <section v-if="searched" id="result" ref="resultRef" class="block">
         <header class="block-head">
-          <h2>搜索结果</h2>
+          <h2>{{ resultTitle }}</h2>
           <p>共 {{ searchTotal }} 件</p>
           <button type="button" class="more" @click="resetSearch">清空</button>
         </header>
@@ -613,7 +721,7 @@ onBeforeUnmount(stopBanner)
                 <p>{{ [product.spec, product.origin].filter(Boolean).join(' · ') }}</p>
                 <strong>¥{{ money(product) || '待定' }}</strong>
               </button>
-              <button type="button" class="add" @click="openShelf(resultShelf(product, index))">加入购物车</button>
+              <button type="button" class="add" @click="openShelf(resultShelf(product, index))">选规格购买</button>
             </article>
           </div>
           <div v-if="Number(searchTotal) > Number(query.pageSize)" class="pager">
@@ -630,10 +738,12 @@ onBeforeUnmount(stopBanner)
 
       <section id="hot" class="block">
         <header class="block-head">
-          <h2>{{ saleCards.length > 0 ? '在售商品' : '热门芦柑推荐' }}</h2>
+          <h2>热门芦柑推荐</h2>
           <em class="flag">人气热卖</em>
           <p>永春核心产区直供，当季新鲜，香甜多汁</p>
-          <button type="button" class="more" @click="quickSearch('精品果')">查看更多</button>
+          <button type="button" class="more" @click="hotLive ? zoneSearch('hotFlag') : quickSearch('芦柑')">
+            查看更多
+          </button>
         </header>
         <div class="goods goods-4">
           <article v-for="item in hotCards" :key="item.id || item.name" class="card">
@@ -648,7 +758,7 @@ onBeforeUnmount(stopBanner)
                 <span v-if="item.sold">已售 {{ item.sold }} 件</span>
               </div>
             </button>
-            <button type="button" class="add" @click="openShelf(item)">加入购物车</button>
+            <button type="button" class="add" @click="openShelf(item)">选规格购买</button>
           </article>
         </div>
       </section>
@@ -657,7 +767,7 @@ onBeforeUnmount(stopBanner)
         <header class="block-head">
           <h2>新品上架</h2>
           <p>新鲜上市 · 特色产品 · 值得尝鲜</p>
-          <button type="button" class="more" @click="quickSearch('新品')">查看更多</button>
+          <button type="button" class="more" @click="zoneSearch('newFlag')">查看更多</button>
         </header>
         <div class="goods goods-6">
           <article v-for="item in newCards" :key="item.id || item.name" class="card compact">
@@ -675,11 +785,11 @@ onBeforeUnmount(stopBanner)
         <header class="block-head">
           <h2>产地直供专区</h2>
           <p>永春核心产区 · 果园直发 · 产地地道风味</p>
-          <button type="button" class="more" @click="quickSearch('达埔')">查看更多产地</button>
+          <button type="button" class="more" @click="zoneSearch('directFlag')">查看更多产地</button>
         </header>
         <div class="zones">
           <article class="zone">
-            <span class="zone-photo" :style="{ backgroundImage: `url(${HOME_ART.dapu})` }" />
+            <span class="zone-photo" :style="{ backgroundImage: `url(${dapuPhoto})` }" />
             <div>
               <h3>永春达埔产区</h3>
               <p>核心产区，果园直供，日照充足，糖酸比高，品质上乘。</p>
@@ -688,7 +798,13 @@ onBeforeUnmount(stopBanner)
           </article>
           <article class="picks">
             <h3>推荐产品</h3>
-            <button v-for="item in pickCards" :key="item.name" type="button" class="pick" @click="openShelf(item)">
+            <button
+              v-for="item in pickCards"
+              :key="item.id || item.name"
+              type="button"
+              class="pick"
+              @click="openShelf(item)"
+            >
               <span class="mini" :style="item.cover ? { backgroundImage: `url(${item.cover})` } : undefined" />
               <span>
                 <strong>{{ item.name }}</strong>
@@ -698,7 +814,7 @@ onBeforeUnmount(stopBanner)
             </button>
           </article>
           <article class="zone">
-            <span class="zone-photo" :style="{ backgroundImage: `url(${HOME_ART.penghu})` }" />
+            <span class="zone-photo" :style="{ backgroundImage: `url(${penghuPhoto})` }" />
             <div>
               <h3>蓬壶产区</h3>
               <p>山地生态种植，果肉饱满，风味清甜。</p>
@@ -755,6 +871,26 @@ onBeforeUnmount(stopBanner)
         </article>
       </section>
 
+      <section v-if="home.topicList?.length" id="topic" class="block">
+        <header class="block-head">
+          <h2>采摘季专题</h2>
+          <p>科普 · 农户故事 · 在售批次</p>
+        </header>
+        <div class="topic-row">
+          <button
+            v-for="item in home.topicList"
+            :key="item.id"
+            type="button"
+            class="topic-card"
+            @click="router.push({ path: '/topic', query: { id: item.id } })"
+          >
+            <img v-if="item.coverUrl" :src="fileUrl(item.coverUrl)" :alt="item.title || '专题'" />
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.summary || '查看专题' }}</span>
+          </button>
+        </div>
+      </section>
+
       <section class="split">
         <article id="presale" class="panel">
           <header class="block-head">
@@ -762,7 +898,7 @@ onBeforeUnmount(stopBanner)
             <p>果园直采 · 提前锁鲜 · 锁定当季好芦柑</p>
           </header>
           <div class="presale">
-            <span class="thumb gift" :style="{ backgroundImage: `url(${HOME_ART.gift})` }" />
+            <span class="thumb gift" :style="{ backgroundImage: `url(${presaleCover})` }" />
             <dl v-if="leadPresale">
               <div><dt>预售产品</dt><dd>{{ leadPresale.productName || leadPresale.title }}</dd></div>
               <div><dt>开摘日</dt><dd>{{ leadPresale.openPickDate }}</dd></div>
@@ -783,7 +919,9 @@ onBeforeUnmount(stopBanner)
             <h2>一果一码溯源验真</h2>
             <p>扫码或输入 16 位溯源码，查看采摘、质检、入库、出库</p>
           </header>
-          <p class="sample">示例：YC20261101000001</p>
+          <p class="sample">
+            示例：<button type="button" class="sample-code" @click="useSampleTrace">{{ SAMPLE_TRACE }}</button>
+          </p>
           <form class="trace-form" @submit.prevent="askTrace">
             <input v-model="traceCode" maxlength="32" placeholder="请输入 16 位溯源码" />
             <button type="submit">查询</button>
@@ -802,20 +940,23 @@ onBeforeUnmount(stopBanner)
           <h2>团购批发 / 企业采购</h2>
           <p>面向水果店、学校、工会与商超等渠道订购，批发及定制礼盒服务。</p>
         </div>
-        <img class="group-fruit" :src="HOME_ART.pile" alt="" />
+        <img class="group-fruit" :src="groupCover" alt="团购芦柑" />
         <ul>
-          <li>大单采购 · 价格更优</li>
-          <li>要求大货可谈</li>
-          <li>专属客服 · 一单一跟</li>
+          <li v-for="item in promoPreview" :key="item.id">
+            <button type="button" class="group-link" @click="router.push('/promotion')">
+              {{ item.activityName }} · ¥{{ promoPrice(item.salePrice) }}
+            </button>
+          </li>
+          <li v-if="promoPreview.length === 0">大单采购 · 价格更优</li>
         </ul>
         <button type="button" @click="router.push('/promotion')">进入团购批发</button>
       </section>
 
       <section class="promises">
-        <article><b>产地直发</b><span>永春果园，新鲜到家</span></article>
-        <article><b>正品保障</b><span>地理标志，源头可查</span></article>
-        <article><b>贴心服务</b><span>在线客服，快速响应</span></article>
-        <article><b>售后无忧</b><span>坏果包赔，放心购买</span></article>
+        <button type="button" @click="goAnchor('direct')"><b>产地直发</b><span>永春果园，新鲜到家</span></button>
+        <button type="button" @click="goAnchor('trace')"><b>正品保障</b><span>地理标志，源头可查</span></button>
+        <button type="button" @click="openHelp('after')"><b>贴心服务</b><span>在线客服，快速响应</span></button>
+        <button type="button" @click="openHelp('after')"><b>售后无忧</b><span>坏果包赔，放心购买</span></button>
       </section>
     </main>
 
@@ -827,10 +968,10 @@ onBeforeUnmount(stopBanner)
         </div>
         <div>
           <strong>帮助中心</strong>
-          <p>购物指南</p>
-          <p>支付方式</p>
-          <p>配送说明</p>
-          <p>售后服务</p>
+          <p><button type="button" class="foot-link" @click="openHelp('guide')">购物指南</button></p>
+          <p><button type="button" class="foot-link" @click="openHelp('pay')">支付方式</button></p>
+          <p><button type="button" class="foot-link" @click="openHelp('ship')">配送说明</button></p>
+          <p><button type="button" class="foot-link" @click="openHelp('after')">售后服务</button></p>
         </div>
         <div>
           <strong>商家入驻</strong>
@@ -840,9 +981,9 @@ onBeforeUnmount(stopBanner)
         </div>
         <div>
           <strong>关于我们</strong>
-          <p>平台介绍</p>
-          <p>品牌故事</p>
-          <p>联系方式</p>
+          <p><button type="button" class="foot-link" @click="openHelp('about')">平台介绍</button></p>
+          <p><button type="button" class="foot-link" @click="openHelp('brand')">品牌故事</button></p>
+          <p><a href="mailto:service@yongchun-lugan.com">联系方式</a></p>
         </div>
         <div>
           <strong>联系我们</strong>
@@ -1607,6 +1748,11 @@ onBeforeUnmount(stopBanner)
   padding: 14px 16px 16px;
 }
 
+.panel .block-head h2 {
+  flex: none;
+  white-space: nowrap;
+}
+
 .presale {
   display: grid;
   grid-template-columns: 150px 1fr;
@@ -1648,6 +1794,16 @@ onBeforeUnmount(stopBanner)
   margin: 0 0 8px;
   color: #888;
   font-size: 12px;
+}
+
+.sample-code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mall-deep);
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
 }
 
 .trace-form {
@@ -1716,12 +1872,67 @@ onBeforeUnmount(stopBanner)
 .group-fruit {
   width: 72px;
   height: 72px;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.group-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.group-link:hover {
+  text-decoration: underline;
 }
 
 .group > button {
   padding: 8px 16px;
   border-radius: 18px;
+}
+
+.topic-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.topic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+}
+
+.topic-card img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.topic-card strong {
+  padding: 0 12px;
+  color: #333;
+  font-size: 15px;
+}
+
+.topic-card span {
+  padding: 0 12px 12px;
+  color: #999;
+  font-size: 12px;
+}
+
+.topic-card:hover strong {
+  color: var(--mall-deep);
 }
 
 .promises {
@@ -1730,6 +1941,18 @@ onBeforeUnmount(stopBanner)
   margin-top: 12px;
   padding: 16px 8px;
   text-align: center;
+}
+
+.promises button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.promises button:hover b {
+  color: var(--mall-deep);
 }
 
 .promises b {
@@ -1766,6 +1989,23 @@ onBeforeUnmount(stopBanner)
   margin: 0 0 6px;
 }
 
+.foot a,
+.foot-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.foot a:hover,
+.foot-link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
 .copy {
   margin: 18px 0 0;
   text-align: center;
@@ -1776,6 +2016,7 @@ onBeforeUnmount(stopBanner)
 @media (max-width: 1100px) {
   .goods-6,
   .zones,
+  .topic-row,
   .group {
     grid-template-columns: 1fr 1fr;
   }
@@ -1790,6 +2031,7 @@ onBeforeUnmount(stopBanner)
   .news-row,
   .split,
   .promises,
+  .topic-row,
   .foot-grid,
   .mast-inner,
   .group {
@@ -1799,6 +2041,16 @@ onBeforeUnmount(stopBanner)
   .welcome-inner,
   .mast-inner {
     flex-wrap: wrap;
+  }
+
+  .search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .search select {
+    width: 112px;
   }
 }
 </style>
