@@ -31,6 +31,10 @@ const groups = [
     ],
   },
   {
+    title: '产销',
+    items: [{ path: '/admin/harvest', label: '行情看板' }],
+  },
+  {
     title: '营销',
     items: [
       { path: '/admin/marketing', label: '营销管理' },

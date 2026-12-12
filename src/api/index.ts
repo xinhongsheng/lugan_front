@@ -30,6 +30,7 @@ import * as tradeOrderController from './tradeOrderController'
 import * as messageController from './messageController'
 import * as merchantController from './merchantController'
 import * as memberController from './memberController'
+import * as harvestController from './harvestController'
 import * as freightController from './freightController'
 import * as favoriteController from './favoriteController'
 import * as couponManageController from './couponManageController'
@@ -69,6 +70,7 @@ export default {
   messageController,
   merchantController,
   memberController,
+  harvestController,
   freightController,
   favoriteController,
   couponManageController,

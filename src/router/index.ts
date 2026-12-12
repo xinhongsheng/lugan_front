@@ -41,6 +41,8 @@ import FarmerProfilePage from '@/pages/FarmerProfilePage.vue'
 import TopicPage from '@/pages/TopicPage.vue'
 import AdminArticleAuditPage from '@/pages/AdminArticleAuditPage.vue'
 import AdminTopicPage from '@/pages/AdminTopicPage.vue'
+import AdminHarvestPage from '@/pages/AdminHarvestPage.vue'
+import MerchantHarvestPage from '@/pages/MerchantHarvestPage.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -200,6 +202,12 @@ const router = createRouter({
           meta: { title: '采摘季专题', hideInMenu: true },
           component: AdminTopicPage,
         },
+        {
+          path: 'harvest',
+          name: '产销行情',
+          meta: { title: '产销行情', hideInMenu: true },
+          component: AdminHarvestPage,
+        },
       ],
     },
     {
@@ -273,6 +281,12 @@ const router = createRouter({
           name: '经营统计',
           meta: { title: '经营统计', hideInMenu: true },
           component: MerchantStatPage,
+        },
+        {
+          path: 'harvest',
+          name: '采摘余量',
+          meta: { title: '采摘余量', hideInMenu: true },
+          component: MerchantHarvestPage,
         },
         {
           path: 'review',

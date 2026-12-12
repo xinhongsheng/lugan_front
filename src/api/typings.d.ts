@@ -184,6 +184,20 @@ declare namespace API {
     traceId?: string
   }
 
+  type BaseResponseHarvestBoardVO = {
+    code?: number
+    data?: HarvestBoardVO
+    message?: string
+    traceId?: string
+  }
+
+  type BaseResponseHarvestStatVO = {
+    code?: number
+    data?: HarvestStatVO
+    message?: string
+    traceId?: string
+  }
+
   type BaseResponseHomeVO = {
     code?: number
     data?: HomeVO
@@ -860,6 +874,164 @@ declare namespace API {
     leader?: boolean
     sharePath?: string
     memberNames?: string[]
+  }
+
+  type HarvestAlertVO = {
+    alertType?: string
+    level?: string
+    title?: string
+    detail?: string
+    bizId?: string
+    targetPath?: string
+  }
+
+  type HarvestAreaDetailVO = {
+    batchId?: string
+    batchNo?: string
+    areaCode?: string
+    areaName?: string
+    plotName?: string
+    pickDate?: string
+    qty?: number
+  }
+
+  type HarvestBatchStockVO = {
+    activityId?: string
+    batchCode?: string
+    title?: string
+    merchantName?: string
+    openPickDate?: string
+    depositDeadline?: string
+    totalStock?: number
+    remainStock?: number
+    daysToPick?: number
+  }
+
+  type HarvestBoardQueryRequest = {
+    pickSeason?: string
+    startDate?: string
+    endDate?: string
+    areaCode?: string
+    plotName?: string
+    fruitDiameter?: string
+    grain?: string
+    keyword?: string
+    feedCurrent?: number
+    feedPageSize?: number
+  }
+
+  type HarvestBoardVO = {
+    startDate?: string
+    endDate?: string
+    grain?: string
+    statTime?: string
+    statNote?: string
+    metrics?: HarvestMetricVO[]
+    priceTrend?: HarvestTrendPointVO[]
+    flows?: HarvestFlowPointVO[]
+    areaShares?: HarvestShareVO[]
+    areaDetails?: HarvestAreaDetailVO[]
+    gradeShares?: HarvestShareVO[]
+    feeds?: HarvestFeedVO[]
+    feedTotal?: string
+    alerts?: HarvestAlertVO[]
+    subscribe?: HarvestSubscribeSummaryVO
+    diameters?: string[]
+    plots?: string[]
+  }
+
+  type HarvestFeedVO = {
+    feedType?: string
+    bizId?: string
+    title?: string
+    bizNo?: string
+    amount?: number
+    status?: string
+    eventTime?: string
+    targetPath?: string
+  }
+
+  type HarvestFlowPointVO = {
+    label?: string
+    supplyQty?: number
+    spotQty?: number
+    presaleQty?: number
+    groupQty?: number
+  }
+
+  type HarvestMerchantStockVO = {
+    merchantId?: string
+    merchantName?: string
+    batchCount?: number
+    totalStock?: number
+    soldStock?: number
+    lockedStock?: number
+    remainStock?: number
+  }
+
+  type HarvestMetricVO = {
+    key?: string
+    label?: string
+    value?: number
+    unit?: string
+    hint?: string
+    momRate?: number
+    yoyRate?: number
+    upIsGood?: boolean
+    points?: number[]
+  }
+
+  type HarvestPricePointVO = {
+    statDate?: string
+    pieceCount?: number
+    avgPrice?: number
+  }
+
+  type HarvestPushVO = {
+    title?: string
+    statusText?: string
+    pushTime?: string
+  }
+
+  type HarvestShareVO = {
+    name?: string
+    code?: string
+    qty?: number
+  }
+
+  type HarvestStatVO = {
+    batchTotal?: number
+    pickedBatchCount?: number
+    waitingBatchCount?: number
+    pickProgress?: number
+    totalStock?: number
+    soldStock?: number
+    lockedStock?: number
+    remainStock?: number
+    avgPrice?: number
+    pieceCount?: number
+    priceTrend?: HarvestPricePointVO[]
+    peakStartDate?: string
+    peakEndDate?: string
+    peakBatchCount?: number
+    peakTip?: string
+    merchantStocks?: HarvestMerchantStockVO[]
+    batchStocks?: HarvestBatchStockVO[]
+    statTime?: string
+  }
+
+  type HarvestSubscribeSummaryVO = {
+    subscriberCount?: number
+    pendingCount?: number
+    note?: string
+    pushes?: HarvestPushVO[]
+  }
+
+  type HarvestTrendPointVO = {
+    label?: string
+    salePrice?: number
+    purchasePrice?: number
+    marker?: string
   }
 
   type HomeVO = {
