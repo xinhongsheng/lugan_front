@@ -64,7 +64,7 @@ onMounted(load)
 <template>
   <page-container title="支付流水">
     <a-card :bordered="false" class="block">
-      <a-form layout="inline" @finish="search">
+      <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="订单类型">
           <a-select v-model:value="query.orderType" allow-clear style="width: 140px" :options="orderTypeOptions" />
         </a-form-item>

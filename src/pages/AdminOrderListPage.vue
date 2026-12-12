@@ -126,7 +126,7 @@ onMounted(load)
 <template>
   <page-container title="订单与交易">
     <a-card :bordered="false" class="block">
-      <a-form layout="inline" @finish="search">
+      <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="订单号"><a-input v-model:value="query.orderNo" allow-clear /></a-form-item>
         <a-form-item label="收货人"><a-input v-model:value="query.receiverName" allow-clear /></a-form-item>
         <a-form-item label="手机号"><a-input v-model:value="query.receiverPhone" allow-clear /></a-form-item>

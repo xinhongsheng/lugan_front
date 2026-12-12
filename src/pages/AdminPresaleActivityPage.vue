@@ -157,7 +157,7 @@ onMounted(async () => {
 <template>
   <page-container title="采摘季预售">
     <a-card :bordered="false" class="block">
-      <a-form layout="inline" @finish="search">
+      <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="标题"><a-input v-model:value="query.title" allow-clear /></a-form-item>
         <a-form-item><a-button type="primary" html-type="submit">查询</a-button></a-form-item>
       </a-form>

@@ -62,7 +62,7 @@ onMounted(load)
 <template>
   <page-container title="预售关单日志">
     <a-card :bordered="false" class="block">
-      <a-form layout="inline" @finish="search">
+      <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="任务">
           <a-select v-model:value="query.taskCode" allow-clear style="width: 140px" :options="taskOptions" />
         </a-form-item>

@@ -122,7 +122,7 @@ onMounted(load)
 <template>
   <page-container title="运费模板">
     <a-card :bordered="false" class="block">
-      <a-form layout="inline" @finish="search">
+      <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="名称"><a-input v-model:value="query.ruleName" allow-clear /></a-form-item>
         <a-form-item><a-button type="primary" html-type="submit">查询</a-button></a-form-item>
       </a-form>

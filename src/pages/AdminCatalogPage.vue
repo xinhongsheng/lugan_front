@@ -523,7 +523,7 @@ onMounted(async () => {
     </a-tabs>
 
     <a-card :bordered="false" class="block">
-      <a-form layout="inline" @finish="search">
+      <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="关键字">
           <a-input v-model:value="query.keyword" allow-clear placeholder="分类、品名、规格或产地" />
         </a-form-item>

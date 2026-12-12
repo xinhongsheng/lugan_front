@@ -90,7 +90,7 @@ onMounted(load)
 <template>
   <page-container title="售后退款审核">
     <a-card :bordered="false" class="block">
-      <a-form layout="inline" @finish="search">
+      <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="订单号"><a-input v-model:value="query.orderNo" allow-clear /></a-form-item>
         <a-form-item label="状态">
           <a-select v-model:value="query.refundStatus" allow-clear style="width: 140px" :options="REFUND_STATUS_OPTIONS" />
