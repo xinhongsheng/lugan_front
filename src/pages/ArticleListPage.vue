@@ -14,7 +14,7 @@ import {
 } from '@/constants/article'
 import { AREA_OPTIONS } from '@/constants/area'
 import { fileUrl } from '@/utils/fileUrl'
-import { goBack } from '@/utils/goBack'
+import { goBack, historyPathname } from '@/utils/goBack'
 import { dayText } from '@/utils/merchantFormat'
 import originDapu from '@/assets/origin-dapu.jpg'
 import originPenghu from '@/assets/origin-penghu.jpg'
@@ -153,6 +153,17 @@ function openDetail(id?: string) {
   router.push({ path: '/article/detail', query: { id, type: currentType.value } })
 }
 
+/**
+ * 返回上一层。正常回到进入列表前的页面；若上一页是刚看过的公告详情，则回首页。
+ */
+function leaveList() {
+  if (historyPathname(window.history.state?.back) === '/article/detail') {
+    void router.push('/')
+    return
+  }
+  goBack(router, '/')
+}
+
 function coverMark(item: API.ArticleVO) {
   return (item.title || '柑').trim().slice(0, 1)
 }
@@ -179,7 +190,7 @@ watch(
   <main id="article-list-page" :data-type="currentType">
     <header class="mast">
       <div class="mast-copy">
-        <button type="button" class="back" @click="goBack(router, '/')">
+        <button type="button" class="back" @click="leaveList">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -277,9 +288,6 @@ watch(
 
 <style scoped>
 #article-list-page {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: clamp(20px, 3vw, 36px) var(--page-gutter) 56px;
   color: var(--ink);
 }
 
@@ -403,7 +411,7 @@ watch(
 
 .entry {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 208px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   gap: clamp(16px, 3vw, 32px);
   width: 100%;
   padding: clamp(18px, 2.6vw, 26px) 0;
