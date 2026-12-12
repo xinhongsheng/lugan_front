@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { getArticleVoById } from '@/api/articleController'
 import { ARTICLE_TYPE_ENUM, ARTICLE_TYPE_MAP, ARTICLE_TYPE_NOTICE } from '@/constants/article'
+import { historyPathname } from '@/utils/goBack'
 import { fileUrl } from '@/utils/fileUrl'
 import { minuteText } from '@/utils/merchantFormat'
 
@@ -22,9 +23,16 @@ function resolveType(value?: string) {
 
 const typeLabel = computed(() => ARTICLE_TYPE_MAP[resolveType(article.value.articleType || String(route.query.type || ''))])
 
+/**
+ * 回到资讯列表。从列表进来则退回原列表，避免再压一层，导致列表上的「返回上一层」退回详情。
+ */
 function backToList() {
   const type = resolveType(article.value.articleType || String(route.query.type || ''))
-  router.push({ path: '/article', query: { type } })
+  if (historyPathname(window.history.state?.back) === '/article') {
+    router.back()
+    return
+  }
+  void router.replace({ path: '/article', query: { type } })
 }
 
 function openTraceVerify() {
