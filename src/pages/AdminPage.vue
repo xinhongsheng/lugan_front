@@ -21,6 +21,13 @@ const editOpen = ref(false)
 const saving = ref(false)
 const isAdmin = computed(() => role.value === 'admin')
 
+const userOrigin = reactive({
+  userName: '',
+  userAvatar: '',
+  userPhone: '',
+  userStatus: 0,
+  userRole: 'user',
+})
 const userForm = reactive({
   id: '',
   userAccount: '',
@@ -155,10 +162,13 @@ const columns = computed<TableColumnType[]>(() => {
     ]
   }
   return [
-    { title: '账号', dataIndex: 'userAccount', key: 'userAccount', width: 140 },
-    { title: '操作', dataIndex: 'actionName', key: 'actionName' },
-    { title: '结果', dataIndex: 'successFlag', key: 'successFlag', width: 90 },
-    { title: '时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
+    { title: '账号', dataIndex: 'userAccount', key: 'userAccount', width: 120 },
+    { title: '姓名', dataIndex: 'userName', key: 'userName', width: 100 },
+    { title: '角色', dataIndex: 'userRole', key: 'userRole', width: 100 },
+    { title: '操作', dataIndex: 'actionName', key: 'actionName', width: 140 },
+    { title: '具体内容', dataIndex: 'actionDetail', key: 'actionDetail', ellipsis: true },
+    { title: '结果', dataIndex: 'successFlag', key: 'successFlag', width: 80 },
+    { title: '时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
   ]
 })
 
@@ -179,7 +189,7 @@ function searchBody() {
     current: current.value,
     pageSize: 20,
     keyword: query.keyword || undefined,
-    userRole: tab.value === 'user' ? query.userRole || undefined : undefined,
+    userRole: tab.value === 'user' || tab.value === 'log' ? query.userRole || undefined : undefined,
     userStatus: tab.value === 'user' && query.userStatus !== '' ? query.userStatus : undefined,
     auditStatus: tab.value === 'merchant' ? query.auditStatus || undefined : undefined,
     shopStatus: tab.value === 'merchant' && query.shopStatus !== '' ? query.shopStatus : undefined,
@@ -283,6 +293,13 @@ function openEdit(row: Row) {
       userStatus: Number(text(row, 'userStatus') || 0),
       userRole: text(row, 'userRole') || 'user',
     })
+    Object.assign(userOrigin, {
+      userName: userForm.userName,
+      userAvatar: userForm.userAvatar,
+      userPhone: userForm.userPhone,
+      userStatus: userForm.userStatus,
+      userRole: userForm.userRole,
+    })
   } else if (tab.value === 'merchant') {
     Object.assign(merchantForm, {
       id: text(row, 'id'),
@@ -330,19 +347,32 @@ async function saveEdit() {
   try {
     let ok = false
     if (tab.value === 'user') {
-      ok = await run(
-        '/user/admin/update',
-        {
-          id: userForm.id,
-          userName: userForm.userName,
-          userAvatar: userForm.userAvatar,
-          userPhone: userForm.userPhone,
-        },
-        '资料已更新',
-      )
-      if (ok && userForm.id !== loginUserId.value) {
-        const statusOk = await run('/user/admin/status', userForm, '状态已更新')
-        ok = statusOk && (await run('/user/admin/role', userForm, '角色已更新'))
+      const profile: { id: string; userName?: string; userAvatar?: string; userPhone?: string } = { id: userForm.id }
+      if (userForm.userName !== userOrigin.userName) {
+        profile.userName = userForm.userName
+      }
+      if (userForm.userAvatar !== userOrigin.userAvatar) {
+        profile.userAvatar = userForm.userAvatar
+      }
+      if (userForm.userPhone !== userOrigin.userPhone) {
+        profile.userPhone = userForm.userPhone
+      }
+      const statusChanged = userForm.id !== loginUserId.value && userForm.userStatus !== userOrigin.userStatus
+      const roleChanged = userForm.id !== loginUserId.value && userForm.userRole !== userOrigin.userRole
+      const profileChanged = Object.keys(profile).length > 1
+      if (!profileChanged && !statusChanged && !roleChanged) {
+        message.info('没有修改')
+        return
+      }
+      ok = true
+      if (profileChanged) {
+        ok = await run('/user/admin/update', profile, '资料已更新')
+      }
+      if (ok && statusChanged) {
+        ok = await run('/user/admin/status', { id: userForm.id, userStatus: userForm.userStatus }, '状态已更新')
+      }
+      if (ok && roleChanged) {
+        ok = await run('/user/admin/role', { id: userForm.id, userRole: userForm.userRole }, '角色已更新')
       }
     } else if (tab.value === 'merchant' && merchantForm.id) {
       if (merchantForm.auditStatus !== 'passed' && merchantForm.auditStatus !== 'rejected') {
@@ -484,9 +514,13 @@ onMounted(async () => {
     <a-card :bordered="false" class="block">
       <a-form layout="inline" :model="query" @finish="search">
         <a-form-item label="关键字">
-          <a-input v-model:value="query.keyword" allow-clear placeholder="账号、昵称、标题或店铺" />
+          <a-input
+            v-model:value="query.keyword"
+            allow-clear
+            :placeholder="tab === 'log' ? '账号、姓名或操作' : '账号、昵称、标题或店铺'"
+          />
         </a-form-item>
-        <a-form-item v-if="tab === 'user'" label="角色">
+        <a-form-item v-if="tab === 'user' || tab === 'log'" label="角色">
           <a-select v-model:value="query.userRole" allow-clear placeholder="全部" style="width: 140px">
             <a-select-option value="user">普通用户</a-select-option>
             <a-select-option value="operator">运营人员</a-select-option>
@@ -542,6 +576,7 @@ onMounted(async () => {
     </a-card>
 
     <a-card :bordered="false">
+      <p v-if="tab === 'log'" class="log-note">只记录会改动数据的操作，例如登录、下单、支付、发货、审核。打开列表不会出现在这里。</p>
       <div class="toolbar">
         <a-button v-if="tab === 'banner' || tab === 'article' || tab === 'dict' || tab === 'merchant'" type="primary" @click="openCreate">新建</a-button>
         <a-upload v-if="tab === 'file'" :show-upload-list="false" :before-upload="() => false" @change="onFile">
@@ -568,7 +603,7 @@ onMounted(async () => {
           <template v-else-if="column.key === 'fileUrlText'">{{ text(record, 'fileUrl') }}</template>
           <template v-else-if="column.key === 'userRole'">
             <a-tag :color="record.userRole === 'admin' ? 'orange' : 'blue'">
-              {{ ROLE_NAME[text(record, 'userRole')] || text(record, 'userRole') }}
+              {{ ROLE_NAME[text(record, 'userRole')] || text(record, 'userRole') || '—' }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'userStatus'">
@@ -584,6 +619,9 @@ onMounted(async () => {
           </template>
           <template v-else-if="column.key === 'articleType'">
             {{ ARTICLE_NAME[text(record, 'articleType')] || text(record, 'articleType') }}
+          </template>
+          <template v-else-if="column.key === 'userName' || column.key === 'actionDetail'">
+            {{ text(record, String(column.key)) || '—' }}
           </template>
           <template v-else-if="column.key === 'successFlag'">
             <a-tag :color="String(record.successFlag) === '1' ? 'green' : 'red'">
@@ -723,6 +761,12 @@ onMounted(async () => {
 
 .reset {
   margin-left: 8px;
+}
+
+.log-note {
+  margin: 0 0 12px;
+  color: #6a7186;
+  font-size: 13px;
 }
 
 .row-actions :deep(.ant-btn-link) {
