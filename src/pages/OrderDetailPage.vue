@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import {
   cancelOrder,
@@ -15,6 +15,7 @@ import { listMyUserCouponVoByPage } from '@/api/userCouponController'
 import { fileUrl } from '@/utils/fileUrl'
 
 const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
 const acting = ref(false)
 const detail = ref<API.TradeOrderDetailVO>({})
@@ -160,7 +161,9 @@ watch(() => route.query.id, load)
   <div id="order-detail-page">
     <a-spin :spinning="loading">
       <a-card :bordered="false" class="sheet">
+        <a-button type="link" class="back" @click="router.push({ path: '/user/profile', query: { section: 'order' } })">返回我的订单</a-button>
         <p class="meta">订单号 {{ detail.orderNo }}</p>
+        <p v-if="detail.createTime" class="meta">下单时间 {{ detail.createTime }}</p>
         <h1>{{ statusText }}</h1>
         <p v-if="refundText" class="warn">{{ refundText }}：{{ detail.refundReason }}</p>
         <p class="meta">{{ addressText || '未填写收货地址' }}</p>
@@ -172,7 +175,7 @@ watch(() => route.query.id, load)
         <div v-for="item in detail.itemList" :key="`${item.skuId}`" class="line">
           <div>
             <strong>{{ item.productName }}</strong>
-            <p>{{ item.skuName }} × {{ item.quantity }}</p>
+            <p>{{ item.skuName }} × {{ item.quantity }} · 单价 ¥{{ money(item.salePrice) }}</p>
           </div>
           <span>¥{{ money(item.lineAmount) }}</span>
         </div>
@@ -265,6 +268,10 @@ h1 {
 .warn {
   margin: 4px 0;
   color: var(--muted);
+}
+
+.back {
+  padding-left: 0;
 }
 
 .warn {

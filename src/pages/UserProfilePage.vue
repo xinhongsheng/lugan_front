@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import {
@@ -21,7 +21,7 @@ import { listMyPaymentFlowVoByPage } from '@/api/paymentFlowController'
 import { listMyReviewVoByPage } from '@/api/reviewController'
 import { listMyUserCouponVoByPage } from '@/api/userCouponController'
 import { listMyMessageVoByPage, readMessage } from '@/api/messageController'
-import { ORDER_STATUS_MAP, PAY_BIZ_MAP, PAY_CHANNEL_OPTIONS } from '@/constants/order'
+import { ORDER_STATUS_COLOR_MAP, ORDER_STATUS_MAP, ORDER_STATUS_OPTIONS, PAY_BIZ_MAP, PAY_CHANNEL_OPTIONS } from '@/constants/order'
 import { PRESALE_STATUS_MAP } from '@/constants/presale'
 import { HOME_ART } from '@/constants/homeArt'
 import { fileUrl } from '@/utils/fileUrl'
@@ -37,6 +37,13 @@ const profile = reactive<API.UserUpdateRequest>({
 const addresses = ref<API.AddressVO[]>([])
 const favorites = ref<API.FavoriteVO[]>([])
 const orders = ref<API.TradeOrderVO[]>([])
+const orderFilter = ref('')
+const visibleOrders = computed(() => {
+  if (!orderFilter.value) {
+    return orders.value
+  }
+  return orders.value.filter((item) => item.orderStatus === orderFilter.value)
+})
 const presaleOrders = ref<API.PresaleOrderVO[]>([])
 const flows = ref<API.PaymentFlowVO[]>([])
 const presaleActing = ref(false)
@@ -90,6 +97,30 @@ function orderText(status?: string) {
   return ORDER_STATUS_MAP[status as keyof typeof ORDER_STATUS_MAP] || status
 }
 
+function orderMoney(value?: number) {
+  return Number(value ?? 0).toFixed(2)
+}
+
+function orderAction(status?: string) {
+  if (status === 'unpaid') {
+    return '去付款'
+  }
+  if (status === 'unreceived') {
+    return '确认收货'
+  }
+  if (status === 'uncommented') {
+    return '去评价'
+  }
+  return '查看详情'
+}
+
+function openOrder(id?: string) {
+  if (!id) {
+    return
+  }
+  router.push({ path: '/order/detail', query: { id } })
+}
+
 async function loadUser() {
   const response = await getLoginUser()
   const body = response.data
@@ -106,7 +137,7 @@ async function loadLists() {
   const [addressRes, favoriteRes, orderRes, reviewRes, couponRes, messageRes, presaleRes, flowRes] = await Promise.all([
     listMyAddressVoByPage(pageQuery),
     listMyFavoriteVoByPage(pageQuery),
-    listMyTradeOrderVoByPage(pageQuery),
+    listMyTradeOrderVoByPage({ current: 1, pageSize: 20 }),
     listMyReviewVoByPage(pageQuery),
     listMyUserCouponVoByPage(pageQuery),
     listMyMessageVoByPage(pageQuery),
@@ -486,16 +517,43 @@ onMounted(async () => {
           </template>
 
           <template v-else-if="section === 'order'">
-            <h2>我的订单</h2>
-            <a-empty v-if="orders.length === 0" description="还没有订单" />
-            <article v-for="item in orders" :key="item.id" class="row">
-              <div>
-                <strong>{{ item.orderNo }}</strong>
-                <p>{{ orderText(item.orderStatus) }}</p>
+            <header class="order-head">
+              <h2>我的订单</h2>
+              <a-radio-group v-model:value="orderFilter" button-style="solid" size="small">
+                <a-radio-button value="">全部</a-radio-button>
+                <a-radio-button v-for="item in ORDER_STATUS_OPTIONS" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </a-radio-button>
+              </a-radio-group>
+            </header>
+            <a-empty v-if="visibleOrders.length === 0" description="还没有订单" />
+            <article v-for="item in visibleOrders" :key="item.id" class="order-card">
+              <header>
+                <span>下单时间 {{ item.createTime || '—' }}</span>
+                <span>订单号 {{ item.orderNo }}</span>
+                <a-tag :color="ORDER_STATUS_COLOR_MAP[item.orderStatus as keyof typeof ORDER_STATUS_COLOR_MAP] || 'default'">
+                  {{ orderText(item.orderStatus) }}
+                </a-tag>
+              </header>
+              <div v-if="!item.itemList || item.itemList.length === 0" class="order-goods">
+                <div>
+                  <strong>商品明细待同步</strong>
+                  <p>可打开详情查看</p>
+                </div>
               </div>
-              <button type="button" class="price" @click="router.push({ path: '/order/detail', query: { id: item.id } })">
-                ¥{{ item.payAmount }}
-              </button>
+              <div v-for="goods in item.itemList" :key="`${goods.skuId}-${goods.productName}`" class="order-goods">
+                <div>
+                  <strong>{{ goods.productName || '永春芦柑' }}</strong>
+                  <p>{{ goods.skuName || '默认规格' }} × {{ goods.quantity ?? 0 }}</p>
+                  <p>单价 ¥{{ orderMoney(goods.salePrice) }}</p>
+                </div>
+                <b>¥{{ orderMoney(goods.lineAmount) }}</b>
+              </div>
+              <footer>
+                <span>运费 ¥{{ orderMoney(item.freightAmount) }} · 优惠 -¥{{ orderMoney(item.discountAmount) }}</span>
+                <strong>实付 ¥{{ orderMoney(item.payAmount) }}</strong>
+                <button type="button" class="solid" @click="openOrder(item.id)">{{ orderAction(item.orderStatus) }}</button>
+              </footer>
             </article>
           </template>
 
@@ -907,6 +965,71 @@ aside button.active {
 .price {
   color: var(--price);
   font-weight: 600;
+}
+
+.order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.order-head h2 {
+  margin: 0;
+}
+
+.order-head :deep(.ant-radio-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.order-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}
+
+.order-card > header,
+.order-card > footer,
+.order-goods {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.order-card > header,
+.order-goods p,
+.order-card > footer {
+  color: #666;
+  font-size: 13px;
+}
+
+.order-goods {
+  padding: 12px 0;
+  border-top: 1px solid #f3f3f3;
+}
+
+.order-goods p {
+  margin: 4px 0 0;
+}
+
+.order-goods b,
+.order-card > footer strong {
+  color: var(--price);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.order-card > footer {
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid #f3f3f3;
 }
 
 .coupon strong {
