@@ -7,6 +7,7 @@ import { listReviewVoByPage } from '@/api/reviewController'
 import { calcFreight } from '@/api/freightController'
 import { addCart } from '@/api/cartController'
 import { addOrder } from '@/api/tradeOrderController'
+import { listMyAddressVoByPage } from '@/api/addressController'
 import { listMyUserCouponVoByPage } from '@/api/userCouponController'
 import { addFavorite } from '@/api/favoriteController'
 import { luganFruitSvg } from '@/constants/taste'
@@ -147,10 +148,26 @@ async function buyNow() {
   }
   acting.value = true
   try {
+    const addressRes = await listMyAddressVoByPage({ current: 1, pageSize: 20 })
+    if (addressRes.data.code === 40100) {
+      return
+    }
+    if (addressRes.data.code !== 0) {
+      message.error(addressRes.data.message || '收货地址加载失败')
+      return
+    }
+    const addresses = addressRes.data.data?.list ?? []
+    const preferred = addresses.find((item) => item.defaultFlag === 1) || addresses[0]
+    if (!preferred?.id) {
+      message.warning('请先添加收货地址')
+      await router.push({ path: '/user/profile', query: { section: 'address' } })
+      return
+    }
     const response = await addOrder({
       skuId: skuId.value,
       quantity: quantity.value,
-      province: province.value,
+      addressId: preferred.id,
+      province: preferred.province || province.value,
       userCouponId: userCouponId.value,
     })
     if (response.data.code === 0) {
@@ -188,6 +205,14 @@ async function collect() {
   }
 }
 
+function openFarmer() {
+  const merchantId = detail.value.merchantId
+  if (!merchantId) {
+    return
+  }
+  router.push({ path: '/farmer/profile', query: { merchantId } })
+}
+
 watch([skuId, quantity, province], () => {
   refreshFreight()
   const current = coupons.value.find((item) => item.id === userCouponId.value)
@@ -198,9 +223,11 @@ watch([skuId, quantity, province], () => {
 
 onMounted(() => {
   loadDetail()
-  listMyUserCouponVoByPage({ current: 1, pageSize: 50 }).then((response) => {
-    coupons.value = (response.data.data?.list ?? []).filter((item) => item.useStatus === 0)
-  })
+  listMyUserCouponVoByPage({ current: 1, pageSize: 50 }, { skipAuthRedirect: true })
+    .then((response) => {
+      coupons.value = (response.data.data?.list ?? []).filter((item) => item.useStatus === 0)
+    })
+    .catch(() => undefined)
 })
 watch(
   () => route.query.id,
@@ -275,6 +302,14 @@ watch(
         </div>
       </a-card>
 
+      <a-card v-if="detail.merchantId" :bordered="false" class="sheet farmer">
+        <div>
+          <span>供货农户</span>
+          <strong>{{ detail.merchantName || detail.shopName || '—' }}</strong>
+        </div>
+        <button type="button" class="farmer-link" @click="openFarmer">进入农户主页</button>
+      </a-card>
+
       <a-card title="图文详情" :bordered="false" class="sheet">
         <p class="detail-text">{{ detail.detailText || '暂无图文详情' }}</p>
         <p class="detail-text">保鲜说明：{{ detail.freshNote || '常温通风存放' }}</p>
@@ -288,6 +323,7 @@ watch(
           <div v-if="buyerPhotos(review.imageUrls).length" class="photos">
             <img v-for="photo in buyerPhotos(review.imageUrls)" :key="photo" :src="photo" alt="买家实拍" />
           </div>
+          <p v-if="review.replyContent" class="reply">商家回复：{{ review.replyContent }}</p>
         </div>
       </a-card>
 
@@ -460,11 +496,51 @@ h1 {
   gap: 8px;
 }
 
+.reply {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--field-2);
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
 .photos img {
   width: 72px;
   height: 72px;
   object-fit: cover;
   border-radius: var(--radius);
+}
+
+.farmer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.farmer span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.farmer strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.farmer-link {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 @media (max-width: 800px) {
