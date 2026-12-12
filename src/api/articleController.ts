@@ -14,6 +14,18 @@ export async function addArticle(body: API.Article, options?: { [key: string]: a
   })
 }
 
+/** 此处后端没有提供注释 POST /article/audit */
+export async function auditArticle(body: API.Article, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/article/audit', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /article/delete */
 export async function deleteArticle(body: API.DeleteRequest, options?: { [key: string]: any }) {
   return request<API.BaseResponseBoolean>('/article/delete', {
@@ -47,6 +59,21 @@ export async function listArticleByPage(
   options?: { [key: string]: any }
 ) {
   return request<API.BaseResponsePageResultArticle>('/article/list/page/vo', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
+/** 此处后端没有提供注释 POST /article/my/list/page/vo */
+export async function listMyArticleVoByPage(
+  body: API.ArticleQueryRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponsePageResultArticleVO>('/article/my/list/page/vo', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

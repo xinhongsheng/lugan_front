@@ -43,6 +43,13 @@ const groups = [
     title: '溯源',
     items: [{ path: '/admin/trace', label: '溯源管理' }],
   },
+  {
+    title: '内容',
+    items: [
+      { path: '/admin/article', label: '内容审核' },
+      { path: '/admin/topic', label: '采摘季专题' },
+    ],
+  },
 ]
 
 const selectedKeys = computed(() => [route.path])

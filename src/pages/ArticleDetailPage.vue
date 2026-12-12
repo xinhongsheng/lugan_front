@@ -13,7 +13,7 @@ const missing = ref(false)
 const article = ref<API.ArticleDetailVO>({})
 
 function resolveType(value?: string) {
-  if (value === 'news' || value === 'origin' || value === 'notice') {
+  if (value === 'news' || value === 'origin' || value === 'notice' || value === 'knowledge' || value === 'story') {
     return value
   }
   return 'notice'
@@ -31,6 +31,20 @@ function noticeDate(value?: string) {
     return ''
   }
   return value.slice(0, 16)
+}
+
+function openFarmer(merchantId?: string) {
+  if (!merchantId) {
+    return
+  }
+  router.push({ path: '/farmer/profile', query: { merchantId } })
+}
+
+function openProduct(id?: string) {
+  if (!id) {
+    return
+  }
+  router.push({ path: '/product/detail', query: { id } })
 }
 
 async function load() {
@@ -63,15 +77,52 @@ watch(() => route.query.id, load, { immediate: true })
   <main id="article-detail-page">
     <button type="button" class="back" @click="backToList">返回列表</button>
     <a-spin :spinning="loading">
-      <a-empty v-if="missing" description="内容不存在或已下线" />
-      <article v-else-if="article.id">
-        <p>{{ typeLabel }}</p>
-        <h1>{{ article.title }}</h1>
-        <time>{{ noticeDate(article.createTime) }}</time>
-        <img v-if="article.coverUrl" :src="fileUrl(article.coverUrl)" :alt="article.title || '公告封面'" />
-        <p v-if="article.summary" class="summary">{{ article.summary }}</p>
-        <div class="content">{{ article.content }}</div>
-      </article>
+      <a-empty v-if="missing" description="内容不存在或已下架" />
+      <template v-else-if="article.id">
+        <article class="body">
+          <p>{{ typeLabel }}</p>
+          <h1>{{ article.title }}</h1>
+          <time>{{ noticeDate(article.createTime) }}</time>
+          <img v-if="article.coverUrl" :src="fileUrl(article.coverUrl)" :alt="article.title || '封面'" />
+          <p v-if="article.summary" class="summary">{{ article.summary }}</p>
+          <div class="content">{{ article.content }}</div>
+        </article>
+
+        <section v-if="article.merchantId" class="farmer">
+          <span>供货农户</span>
+          <button type="button" @click="openFarmer(article.merchantId)">
+            {{ article.merchantName || '查看农户' }}
+            <em v-if="article.areaName"> · {{ article.areaName }}</em>
+            <b>进入农户主页</b>
+          </button>
+        </section>
+
+        <section v-if="article.batchList?.length" class="panel">
+          <h2>关联批次</h2>
+          <ul>
+            <li v-for="item in article.batchList" :key="item.batchNo">
+              <b>{{ item.batchNo }}</b>
+              <span>{{ item.originPlace || '' }} · {{ (item.pickDate || '').slice(0, 10) }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="article.productList?.length" class="panel">
+          <h2>该农户在售商品</h2>
+          <ul class="products">
+            <li v-for="item in article.productList" :key="item.id">
+              <button type="button" @click="openProduct(item.id)">
+                <img v-if="item.coverUrl" :src="fileUrl(item.coverUrl)" :alt="item.name || '商品'" />
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <span>{{ item.origin || '' }} {{ item.spec || '' }}</span>
+                  <b>¥{{ item.price }}</b>
+                </div>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </template>
     </a-spin>
   </main>
 </template>
@@ -92,13 +143,13 @@ watch(() => route.query.id, load, { immediate: true })
   cursor: pointer;
 }
 
-article {
+.body {
   padding: 28px 28px 36px;
   background: #fff;
   border-radius: 8px;
 }
 
-article > p {
+.body > p {
   margin: 0;
   color: #e8870a;
   font-size: 13px;
@@ -141,5 +192,132 @@ img {
   line-height: 1.9;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.farmer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  background: #fff7e8;
+  border-radius: 8px;
+}
+
+.farmer > span {
+  color: #8a4b08;
+  font-size: 13px;
+}
+
+.farmer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: #8a4b08;
+  font: inherit;
+  cursor: pointer;
+}
+
+.farmer em {
+  font-style: normal;
+  color: #b06b1c;
+}
+
+.farmer b {
+  color: #e8870a;
+  font-weight: 500;
+}
+
+.panel {
+  margin-top: 16px;
+  padding: 18px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  color: #333;
+  font-size: 16px;
+}
+
+.panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px dashed #f0f0f0;
+}
+
+.panel li:first-child {
+  border-top: 0;
+}
+
+.panel li b {
+  color: #333;
+  font-size: 14px;
+}
+
+.panel li span {
+  color: #888;
+  font-size: 13px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.products button {
+  display: flex;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.products img {
+  width: 80px;
+  height: 80px;
+  margin: 0;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.products strong {
+  display: block;
+  color: #333;
+  font-size: 14px;
+}
+
+.products span {
+  display: block;
+  margin-top: 4px;
+  color: #888;
+  font-size: 12px;
+}
+
+.products b {
+  display: block;
+  margin-top: 6px;
+  color: #e8870a;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

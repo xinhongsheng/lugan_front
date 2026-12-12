@@ -40,6 +40,7 @@ const NAV: { label?: string; items: { path: string; label: string; badge?: strin
     items: [
       { path: '/merchant/stat', label: '经营统计' },
       { path: '/merchant/review', label: '评价回复', badge: 'review' },
+      { path: '/merchant/story', label: '农户故事' },
     ],
   },
 ]

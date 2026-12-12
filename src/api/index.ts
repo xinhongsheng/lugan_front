@@ -11,6 +11,7 @@ import * as traceNodeController from './traceNodeController'
 import * as traceCodeController from './traceCodeController'
 import * as traceBatchController from './traceBatchController'
 import * as traceVerifyController from './traceVerifyController'
+import * as topicController from './topicController'
 import * as systemController from './systemController'
 import * as merchantStatController from './merchantStatController'
 import * as scheduleTaskLogController from './scheduleTaskLogController'
@@ -49,6 +50,7 @@ export default {
   traceCodeController,
   traceBatchController,
   traceVerifyController,
+  topicController,
   systemController,
   merchantStatController,
   scheduleTaskLogController,

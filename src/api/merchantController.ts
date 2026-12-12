@@ -49,6 +49,21 @@ export async function getMyMerchant(options?: { [key: string]: any }) {
   })
 }
 
+/** 此处后端没有提供注释 GET /merchant/open/profile/get */
+export async function getFarmerProfile(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.getFarmerProfileParams,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseFarmerProfileVO>('/merchant/open/profile/get', {
+    method: 'GET',
+    params: {
+      ...params,
+    },
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /merchant/profile/update */
 export async function updateProfile(body: API.Merchant, options?: { [key: string]: any }) {
   return request<API.BaseResponseBoolean>('/merchant/profile/update', {
